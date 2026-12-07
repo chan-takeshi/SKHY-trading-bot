@@ -71,11 +71,11 @@ function metrics() {
     value + '</strong><small>' + detail + '</small></article>').join("") + '</div>';
 }
 function overview() {
-  return '<article class="hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-copy">' +
+  return '<div class="overview-lead"><article class="hero"><div class="hero-art"><img src="relief.webp" alt="" width="1536" height="1024"></div><div class="hero-copy">' +
     '<div class="eyebrow"><i>' + icon("wave") + '</i>Daily strategy</div><h2><a href="#watchlist/SPY" aria-label="Open SPY instrument profile">SPY Core</a></h2>' +
     '<p>A long-term SPY holding paired with systematic dip entries in the strongest half of the watchlist.</p>' +
     '<div class="tags"><span>50% SPY target</span><span>Memory ' + memory + '</span><a class="profile-shortcut" href="#watchlist/SPY">SPY profile</a></div></div></article>' +
-    metrics() + '<div class="overview-grid"><section class="card"><div class="card-head"><div><h2>Allocation study</h2>' +
+    metrics() + '</div><div class="overview-grid"><section class="card"><div class="card-head"><div><h2>Allocation study</h2>' +
     '<p class="sub">2016–2026 backtest by SPY weight</p></div><div class="seg" aria-label="Chart metric">' +
     '<button data-measure="annual">Return</button><button data-measure="drawdown">Drawdown</button></div></div>' +
     '<div class="study-reading" aria-live="polite"><b id="reading"></b><span id="reading-label"></span></div>' +
@@ -84,56 +84,6 @@ function overview() {
     '<p class="sub" id="mix-caption"></p><div class="ring-row"><div class="ring" id="ring"><div><b id="ring-label"></b><small>SPY core</small></div></div></div>' +
     '<div class="legend-row"><span>SPY core</span><b id="core-weight"></b></div><div class="legend-row"><span>Active strategy</span><b id="active-weight"></b></div>' +
     '</section></div>';
-}
-
-// An illustrative terrain surface for the strategy cover. It encodes no price data.
-function drawTerrain() {
-  const canvas = document.getElementById("terrain");
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * pixelRatio);
-  canvas.height = Math.round(height * pixelRatio);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.scale(pixelRatio, pixelRatio);
-  const artWidth = Math.max(width * .63, 300), left = width - artWidth;
-  ctx.save(); ctx.beginPath(); ctx.rect(left, 0, artWidth, height); ctx.clip();
-  for (let x = left; x < width; x += 15) {
-    for (let y = 10; y < height; y += 15) {
-      ctx.fillStyle = "rgba(172,200,138,.21)"; ctx.fillRect(x, y, 1.1, 1.1);
-    }
-  }
-  function point(u,v) {
-    const crest = .39 + .13 * Math.sin(u * 6.1 - 1.4) + .10 * Math.sin(u * 11);
-    const amp = .35 + .39 * Math.exp(-Math.pow((u-.62)/.21, 2)) + .15 * Math.cos(u * 8.4);
-    const peak = amp * Math.exp(-Math.pow((v-crest)/.22, 2));
-    const second = .31 * Math.exp(-Math.pow((v-.75+.09*Math.sin(u*7))/.14,2)) * (.55+.4*Math.sin(u*9));
-    const z = peak + second;
-    return [left + artWidth * (-.22 + 1.35*u + .32*v), height * (.39+.8*v-.17*u-1.02*z), z];
-  }
-  // Paint strips from back to front so their nearer slopes hide the rear mesh.
-  let back;
-  const columns = 92, rows = 48;
-  for (let row=0; row<=rows; row++) {
-    const v = row / rows;
-    const front = Array.from({length:columns+1}, (_,col) => point(col/columns,v));
-    if (back) {
-      ctx.beginPath(); back.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
-      for (let i=columns;i>=0;i--) ctx.lineTo(front[i][0],front[i][1]);
-      ctx.closePath(); ctx.fillStyle="#1c2b1a";ctx.fill();
-      for(let i=0;i<=columns;i+=2){
-        ctx.beginPath();ctx.moveTo(back[i][0],back[i][1]);ctx.lineTo(front[i][0],front[i][1]);
-        ctx.strokeStyle="rgba(173,218,117,"+(.19+.48*front[i][2])+")";ctx.lineWidth=.7;ctx.stroke();
-      }
-    }
-    for(let i=1;i<=columns;i++){
-      const z=front[i][2], a=.35+.5*Math.min(1,z*1.5);
-      ctx.strokeStyle="rgba("+Math.round(113+112*z)+","+Math.round(161+85*z)+","+Math.round(78+63*z)+","+a+")";
-      ctx.lineWidth=.72+z*.65;ctx.beginPath();ctx.moveTo(front[i-1][0],front[i-1][1]);ctx.lineTo(front[i][0],front[i][1]);ctx.stroke();
-    }
-    back=front;
-  }
-  ctx.restore();
 }
 
 function drawStudy() {
@@ -221,11 +171,82 @@ function instrumentView(symbol) {
     '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
     '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div>';
 }
+const landing = document.getElementById("landing");
+const labHost = document.getElementById("lab-host");
+const labFrame = document.getElementById("lab-frame");
+window.addEventListener("message",event=>{
+  if(event.source===labFrame.contentWindow && event.data==="signal-desk:home") location.hash="home";
+});
+const homeMain = document.getElementById("home-main");
+const skipLink = document.querySelector(".skip");
+const homeRoutes = new Set(["", "home", "method", "replays"]);
+const scene = document.querySelector(".zoom-scene");
+const stickyScene = document.querySelector(".scene-sticky");
+const stage = document.querySelector(".scene-stage");
+const allocationImage = document.querySelector(".method-image");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let frame = 0;
+
+function drawLandingMotion() {
+  frame = 0;
+  if (landing.hidden || reduceMotion.matches) return;
+  const box = scene.getBoundingClientRect();
+  const travel = Math.max(1, box.height - stickyScene.offsetHeight);
+  const top = parseFloat(getComputedStyle(stickyScene).top) || 0;
+  const progress = Math.min(1, Math.max(0, (top - box.top) / travel));
+  stage.style.setProperty("--terrain-scale", (1 + progress * .36).toFixed(4));
+  stage.style.setProperty("--track-offset", (progress * 65).toFixed(1) + "%");
+  const splitBox = allocationImage.getBoundingClientRect();
+  const reveal = Math.min(1, Math.max(0, (innerHeight - splitBox.top) / (innerHeight * .65 + splitBox.height * .35)));
+  allocationImage.style.setProperty("--split-scale", (1.25 - reveal * .25).toFixed(4));
+}
+function queueLandingMotion() {
+  if (!landing.hidden && !reduceMotion.matches && !frame) frame = requestAnimationFrame(drawLandingMotion);
+}
+window.addEventListener("scroll", queueLandingMotion, { passive: true });
+window.addEventListener("resize", queueLandingMotion);
+reduceMotion.addEventListener("change", queueLandingMotion);
+
+function showReplayBars() {
+  const container = document.getElementById("replay-bars");
+  if (container.childElementCount) return;
+  const numericEquity = run => Number(run.equity.replace(/[^0-9.]/g, ""));
+  const largest = Math.max(...Object.values(replays).map(numericEquity));
+  container.innerHTML = Object.entries(replays).map(([mode, run]) =>
+    '<div class="replay-row"><p><span>Memory ' + mode + '</span><b>' + run.equity +
+    '</b></p><div class="replay-track" aria-hidden="true"><i style="width:' +
+    (numericEquity(run) / largest * 100) + '%"></i></div></div>'
+  ).join("");
+}
 function render() {
   observer?.disconnect();
   instrumentNews.stop();
   const [hash, rawSymbol] = location.hash.slice(1).split("/");
   const base = hash.toLowerCase();
+  const isHome = homeRoutes.has(base);
+  const isLab = base === "simulator";
+  if(!labHost.hidden && !isLab) labFrame.contentWindow?.postMessage("signal-desk:pause","*");
+  labHost.hidden = !isLab;
+  skipLink.hidden = isLab;
+  landing.hidden = !isHome;
+  document.querySelector(".sidebar").hidden = isHome || isLab;
+  document.querySelector(".shell").hidden = isHome || isLab;
+  if(isLab){
+    if(!labFrame.hasAttribute("src") && !labFrame.hasAttribute("srcdoc")){
+      const bundled=document.getElementById("lab-document");
+      if(bundled) labFrame.srcdoc=bundled.content.textContent;
+      else labFrame.src=labFrame.dataset.src;
+    }
+    document.title="TraderLab · Signal Desk";
+    return;
+  }
+  skipLink.href = isHome ? "#home-main" : "#main-content";
+  if (isHome) {
+    document.title = "Signal Desk | SPY strategy research";
+    showReplayBars();
+    queueLandingMotion();
+    return;
+  }
   const route=Object.hasOwn(pages,base)?base:"overview";
   const candidate = (rawSymbol || "").toUpperCase();
   const symbol = route==="watchlist" && Object.hasOwn(instrumentProfiles,candidate) ? candidate : "";
@@ -243,9 +264,9 @@ function render() {
   }
   main.innerHTML=header(route)+({overview,backtests,strategy,watchlist:watch}[route])();
   if(route==="overview"){
-    drawTerrain();drawStudy();
-    observer=new ResizeObserver(()=>{drawTerrain();drawStudy();});
-    observer.observe(document.querySelector(".hero"));observer.observe(document.getElementById("plot"));
+    drawStudy();
+    observer=new ResizeObserver(drawStudy);
+    observer.observe(document.getElementById("plot"));
   }
   if(route==="watchlist"){
     document.getElementById("search").value=watchQuery;
@@ -274,9 +295,21 @@ main.addEventListener("keydown",event=>{
   drawStudy();main.querySelector('[data-point="'+allocation+'"]').focus();
 });
 main.addEventListener("input",event=>{if(event.target.id==="search"){watchQuery=event.target.value;filterWatchlist(watchQuery);}});
-document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();main.focus();});
+skipLink.addEventListener("click",event=>{event.preventDefault();(landing.hidden ? main : homeMain).focus();});
 window.addEventListener("hashchange",()=>{
   render();
+  if(!labHost.hidden){labFrame.focus();window.scrollTo(0,0);return;}
+  if (!landing.hidden) {
+    const section = document.getElementById(location.hash.slice(1));
+    if (section && section.matches(".method-section,.results-section")) {
+      section.focus({preventScroll:true});
+      section.scrollIntoView();
+    } else {
+      homeMain.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+    return;
+  }
   if(location.hash==="#watchlist" && returnTicker){
     const link=main.querySelector('[data-ticker="'+returnTicker+'"]');
     returnTicker="";
