@@ -72,9 +72,9 @@ function metrics() {
 }
 function overview() {
   return '<article class="hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-copy">' +
-    '<div class="eyebrow"><i>' + icon("wave") + '</i>Daily strategy</div><h2>SPY Core</h2>' +
+    '<div class="eyebrow"><i>' + icon("wave") + '</i>Daily strategy</div><h2><a href="#watchlist/SPY" aria-label="Open SPY instrument profile">SPY Core</a></h2>' +
     '<p>A long-term SPY holding paired with systematic dip entries in the strongest half of the watchlist.</p>' +
-    '<div class="tags"><span>50% SPY target</span><span>Memory ' + memory + '</span></div></div></article>' +
+    '<div class="tags"><span>50% SPY target</span><span>Memory ' + memory + '</span><a class="profile-shortcut" href="#watchlist/SPY">SPY profile</a></div></div></article>' +
     metrics() + '<div class="overview-grid"><section class="card"><div class="card-head"><div><h2>Allocation study</h2>' +
     '<p class="sub">2016–2026 backtest by SPY weight</p></div><div class="seg" aria-label="Chart metric">' +
     '<button data-measure="annual">Return</button><button data-measure="drawdown">Drawdown</button></div></div>' +
@@ -194,40 +194,65 @@ function strategy() {
     '</div><section class="card"><h2>Daily decision rules</h2>'+rules.map(([title,desc],i)=>'<details'+(i===0?" open":"")+'><summary>'+title+'</summary><p>'+desc+'</p></details>').join("")+
     '</section><p class="note"><a class="inline-link" href="'+repository+'/blob/main/config.toml" target="_blank" rel="noopener">View the strategy configuration</a></p></div>';
 }
+let watchQuery = "";
+let returnTicker = "";
+let returnScroll = 0;
 function watch() {
-  return '<section class="card"><div class="watch-controls"><h2>Configured symbols</h2><label class="search"><i>'+icon("search")+'</i><input id="search" type="search" placeholder="Search symbols" aria-label="Search symbols or groups" autocomplete="off"></label></div><p class="sub" id="count" aria-live="polite"></p><div id="groups"></div></section>';
+  return '<section class="card"><div class="watch-controls"><h2>Configured symbols</h2><label class="search"><i>'+icon("search")+'</i><input id="search" type="search" placeholder="Find a ticker or name" aria-label="Search tickers, names or groups" autocomplete="off"></label></div><p class="sub" id="count" aria-live="polite"></p><div id="groups"></div></section>';
 }
 function filterWatchlist(query) {
   const needle = query.trim().toUpperCase();
   let total=0;
   const html = Object.entries(watchlist).map(([group,list])=>{
-    const symbols = list.split(" ").filter(s=>s.includes(needle)||group.toUpperCase().includes(needle));
+    const symbols = list.split(" ").filter(s=>s.includes(needle)||instrumentProfiles[s].name.toUpperCase().includes(needle)||instrumentProfiles[s].focus.toUpperCase().includes(needle)||group.toUpperCase().includes(needle));
     total+=symbols.length;
     if (!symbols.length) return "";
-    return '<section class="watch-group"><h3>'+group+'</h3><div class="chips">'+symbols.map(s=>'<span class="chip'+(s==="SPY"?" core":"")+'">'+s+'</span>').join("")+'</div></section>';
+    return '<section class="watch-group"><h3>'+group+'</h3><div class="instrument-list">'+symbols.map(s=>'<a class="ticker-link" data-ticker="'+s+'" href="#watchlist/'+s+'"><b>'+s+'</b><span>'+instrumentProfiles[s].name+'</span></a>').join("")+'</div></section>';
   }).join("");
   document.getElementById("groups").innerHTML=html || '<p class="empty">No matching symbols. Try a ticker or group name.</p>';
   document.getElementById("count").textContent=total+" of 60 symbols";
 }
+function instrumentView(symbol) {
+  const p = instrumentProfiles[symbol];
+  const newsUrl = "https://finance.yahoo.com/quote/" + symbol + "/news/";
+  return '<a class="back-link" href="#watchlist">Back to watchlist</a><section class="profile-intro"><div class="symbol-id">'+symbol+'</div><div><p class="eyebrow">'+p.kind+'</p><h1>'+p.name+'</h1><p class="head-sub">'+p.focus+'</p></div></section>'+
+    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
+    '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div>';
+}
 function render() {
   observer?.disconnect();
-  const hash=location.hash.slice(1).toLowerCase();
-  const route=Object.hasOwn(pages,hash)?hash:"overview";
-  document.title=pages[route][0]+" · Signal Desk";
-  document.getElementById("crumb").textContent=pages[route][0];
+  instrumentNews.stop();
+  const [hash, rawSymbol] = location.hash.slice(1).split("/");
+  const base = hash.toLowerCase();
+  const route=Object.hasOwn(pages,base)?base:"overview";
+  const candidate = (rawSymbol || "").toUpperCase();
+  const symbol = route==="watchlist" && Object.hasOwn(instrumentProfiles,candidate) ? candidate : "";
+  document.title=(symbol || pages[route][0])+" · Signal Desk";
+  document.getElementById("crumb").textContent=symbol ? "Watchlist / "+symbol : pages[route][0];
   document.querySelectorAll("[data-route]").forEach(a=>{
     if(a.dataset.route===route) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
+  if(symbol){
+    main.innerHTML=instrumentView(symbol);
+    document.getElementById("news-refresh").onclick=()=>instrumentNews.load(symbol,true);
+    instrumentNews.load(symbol);
+    return;
+  }
   main.innerHTML=header(route)+({overview,backtests,strategy,watchlist:watch}[route])();
   if(route==="overview"){
     drawTerrain();drawStudy();
     observer=new ResizeObserver(()=>{drawTerrain();drawStudy();});
     observer.observe(document.querySelector(".hero"));observer.observe(document.getElementById("plot"));
   }
-  if(route==="watchlist") filterWatchlist("");
+  if(route==="watchlist"){
+    document.getElementById("search").value=watchQuery;
+    filterWatchlist(watchQuery);
+  }
 }
 main.addEventListener("click",event=>{
+  const ticker = event.target.closest("[data-ticker]");
+  if(ticker){returnTicker=ticker.dataset.ticker;returnScroll=window.scrollY;}
   const button=event.target.closest("[data-memory],[data-measure],[data-point]");
   if (!button) return;
   if(button.dataset.memory){memory=button.dataset.memory;render();main.querySelector('[data-memory="'+memory+'"]').focus({preventScroll:true});}
@@ -242,7 +267,15 @@ main.addEventListener("keydown",event=>{
   allocation=Math.max(0,Math.min(study.length-1,Number(point.dataset.point)+shift));
   drawStudy();main.querySelector('[data-point="'+allocation+'"]').focus();
 });
-main.addEventListener("input",event=>{if(event.target.id==="search") filterWatchlist(event.target.value);});
+main.addEventListener("input",event=>{if(event.target.id==="search"){watchQuery=event.target.value;filterWatchlist(watchQuery);}});
 document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();main.focus();});
-window.addEventListener("hashchange",()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0);});
+window.addEventListener("hashchange",()=>{
+  render();
+  if(location.hash==="#watchlist" && returnTicker){
+    const link=main.querySelector('[data-ticker="'+returnTicker+'"]');
+    returnTicker="";
+    if(link){link.focus({preventScroll:true});window.scrollTo(0,returnScroll);return;}
+  }
+  main.focus({preventScroll:true});window.scrollTo(0,0);
+});
 render();
