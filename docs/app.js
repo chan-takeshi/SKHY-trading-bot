@@ -158,7 +158,8 @@ function drawStudy() {
   const color = isReturn ? "#c3f879" : "#efb584";
   const path = study.map((v,i)=>(i ? "L" : "M")+x(i)+" "+y(v[measure])).join(" ");
   plot.setAttribute("viewBox","0 0 "+w+" "+h);
-  plot.innerHTML = '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">' +
+  const focusedPoint = plot.contains(document.activeElement) ? document.activeElement.dataset.point : undefined;
+  plot.innerHTML = '<defs><linearGradient id="shade" x1="0%" y1="0%" x2="0%" y2="100%">' +
     '<stop offset="0%" stop-color="'+color+'" stop-opacity=".24"/><stop offset="100%" stop-color="'+color+'" stop-opacity=".02"/></linearGradient></defs>' +
     ticks.map(t=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#353a31" stroke-dasharray="3 5"/><text x="'+(x0-8)+'" y="'+(y(t)+4)+'" text-anchor="end">'+pct(t)+'</text>').join("") +
     '<path d="'+path+' L'+x1+' '+y1+' L'+x0+' '+y1+' Z" fill="url(#shade)"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round"/>' +
@@ -168,6 +169,7 @@ function drawStudy() {
       (i===allocation ? '<circle cx="'+x(i)+'" cy="'+y(v[measure])+'" r="10" fill="'+color+'" opacity=".15"/>' : "") +
       '<circle class="outer-dot" cx="'+x(i)+'" cy="'+y(v[measure])+'" r="'+(i===allocation?4.8:3.2)+'" fill="'+(i===allocation?color:"#1c2519")+'" stroke="'+color+'" stroke-width="1.6"/>' +
       '<text x="'+x(i)+'" y="'+(h-5)+'" text-anchor="middle">'+v.weight+'%</text></g>').join("");
+  if (focusedPoint !== undefined) plot.querySelector('[data-point="'+focusedPoint+'"]').focus({preventScroll:true});
 }
 
 function backtests() {
@@ -257,7 +259,11 @@ main.addEventListener("click",event=>{
   if (!button) return;
   if(button.dataset.memory){memory=button.dataset.memory;render();main.querySelector('[data-memory="'+memory+'"]').focus({preventScroll:true});}
   if(button.dataset.measure){measure=button.dataset.measure;drawStudy();}
-  if(button.dataset.point!==undefined){allocation=Number(button.dataset.point);drawStudy();}
+  if(button.dataset.point!==undefined){
+    allocation=Number(button.dataset.point);
+    drawStudy();
+    main.querySelector('[data-point="'+allocation+'"]').focus({preventScroll:true});
+  }
 });
 main.addEventListener("keydown",event=>{
   const point=event.target.closest("[data-point]");

@@ -9,6 +9,17 @@ const instrumentNews = (() => {
   const clockFormat = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"UTC" });
   let active = null;
 
+  function decodeFeedText(value) {
+    // Escape literal markup before parsing entities. Render the result only as text.
+    const parser = new DOMParser();
+    let decoded = String(value || "");
+    for (let pass = 0; pass < 2; pass++) {
+      if (!/&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]+);/i.test(decoded)) break;
+      decoded = parser.parseFromString(decoded.replaceAll("<", "&lt;"), "text/html").body.textContent;
+    }
+    return decoded.trim();
+  }
+
   function webLink(value) {
     try {
       const url = new URL(value);
@@ -25,7 +36,7 @@ const instrumentNews = (() => {
       if (!Number.isFinite(row.time) || row.time < now - 30 * day || row.time > now + 5 * 60000) return false;
       return true;
     }).sort((a,b) => b.time - a.time).filter(row => {
-      const headline = row.title.trim().toLowerCase();
+      const headline = decodeFeedText(row.title).toLowerCase();
       const url = new URL(row.url);
       const address = url.origin + url.pathname + url.search;
       if (seen.has(headline) || seen.has(address)) return false;
@@ -61,7 +72,7 @@ const instrumentNews = (() => {
       title.href = item.url;
       title.target = "_blank";
       title.rel = "noopener noreferrer";
-      title.textContent = item.title;
+      title.textContent = decodeFeedText(item.title);
       const meta = document.createElement("p");
       const details = [item.publisher || webLink(item.url).hostname];
       if (item.time) details.push(dayFormat.format(item.time));
@@ -135,7 +146,7 @@ const instrumentNews = (() => {
     const ticker = new RegExp(symbol.length === 1 ? "\\$" + symbol + "\\b|\\(" + symbol + "\\)" : "\\b" + symbol + "\\b");
     return result.items.filter(story => {
       if (!story) return false;
-      const copy = (String(story.title || "") + " " + String(story.description || "")).replace(/&amp;/gi, "&");
+      const copy = decodeFeedText(story.title) + " " + decodeFeedText(story.description);
       return ticker.test(copy) || names.some(name => copy.toLowerCase().includes(name.toLowerCase()));
     }).map(story => {
       // rss2json normally supplies UTC without a zone. Preserve explicit offsets.
