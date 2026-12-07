@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101210">
+  <meta name="description" content="Explore SPY Signal Desk, a research dashboard for the daily dip-then-trend paper-trading bot.">
+  <title>Overview · Signal Desk</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main-content">Skip to content</a>
+  <aside class="sidebar">
+    <a href="#overview" class="brand" aria-label="Signal Desk overview"><img src="mark.svg" alt="" width="33" height="33"><span>Signal Desk</span></a>
+    <p class="nav-label">Workspace</p>
+    <nav aria-label="Workspace">
+      <a href="#overview" data-route="overview"><i data-icon="grid"></i><span>Overview</span></a>
+      <a href="#backtests" data-route="backtests"><i data-icon="chart"></i><span>Backtests</span></a>
+      <a href="#strategy" data-route="strategy"><i data-icon="sliders"></i><span>Strategy</span></a>
+      <a href="#watchlist" data-route="watchlist"><i data-icon="list"></i><span>Watchlist</span></a>
+    </nav>
+    <div class="sidebar-end"><span class="connection-icon"><i data-icon="terminal"></i></span><div><b>Alpaca Paper</b><small>Execution environment</small></div></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <div class="crumb"><i data-icon="panel"></i><span>Workspace</span><em>/</em><strong id="crumb">Overview</strong></div>
+      <div class="top-actions"><span class="paper"><b></b>Paper trading</span><span class="divider"></span><a class="source-btn" href="https://github.com/chan-takeshi/SKHY-trading-bot" target="_blank" rel="noopener"><i data-icon="github"></i><span>GitHub</span></a></div>
+    </header>
+    <main id="main-content" tabindex="-1"></main>
+    <footer><span>Signal Desk</span><span>Historical research · USD</span></footer>
+  </div>
+  <noscript><p>Enable JavaScript to explore the dashboard. The strategy and replay results are available in the GitHub repository linked above.</p></noscript>
+</body>
+</html>
