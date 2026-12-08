@@ -10,11 +10,13 @@ An automated trading bot for an [Alpaca](https://alpaca.markets/) **paper** (pra
 - [Strategy](#strategy)
 - [Backtest results](#backtest-results)
 - [What the research found](#what-the-research-found)
+- [Signal Desk dashboard](#signal-desk-dashboard)
 - [Getting started](#getting-started)
 - [Usage](#usage)
 - [Configuration](#configuration)
 - [Memory system](#memory-system)
 - [Project layout](#project-layout)
+- [GitHub updates](#github-updates)
 - [Reliability features](#reliability-features)
 - [Limitations](#limitations)
 
@@ -81,6 +83,10 @@ The live strategy is what was left after testing and rejecting many alternatives
 - **Trend rules mainly reduce drawdowns.** A 200-day rule on the SPY half cut the worst drop from about −22% to −15% at a cost of about 2 points a year. It was tested and left out.
 - **Common "risk rules" did not raise profit.** Tighter per-trade limits, a correlation filter and a 10% circuit breaker changed risk, not return.
 
+## Signal Desk dashboard
+
+SPY Signal Desk includes an overview of the paper-trading strategy and a Backtests view. To explore the dashboard locally, clone the repository and open `docs/index.html` in a browser. [Dashboard source](docs/index.html).
+
 ## Getting started
 
 ### Requirements
@@ -92,8 +98,8 @@ The live strategy is what was left after testing and rejecting many alternatives
 ### Install
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/chan-takeshi/SKHY-trading-bot.git
+cd SKHY-trading-bot
 python -m venv .venv
 .venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -191,6 +197,10 @@ config_original.toml   Settings of the original intraday bot
 requirements.txt       Python dependencies
 data/                  ledger.csv and learnings.md
 ```
+
+## GitHub updates
+
+For each prompt that changes project files, the coding assistant reviews the changes, commits them to the appropriate branch (normally `main`), and verifies the commit on GitHub. The reply includes the commit link or identifies changes still waiting to sync. See the [project instructions](AGENTS.md).
 
 ## Reliability features
 
