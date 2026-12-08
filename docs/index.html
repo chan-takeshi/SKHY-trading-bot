@@ -48,7 +48,7 @@
             <a class="hero-lab" href="#simulator">Launch TraderLab</a>
           </div>
           <div class="scene-base">
-            <a class="scroll-prompt" href="#charts"><span class="scroll-track" aria-hidden="true"></span>Explore stock charts</a>
+            <a class="scroll-prompt" href="#method"><span class="scroll-track" aria-hidden="true"></span>Explore the strategy</a>
             <span class="asset-caption">SPY / S&amp;P 500 ETF</span>
           </div>
         </div>
@@ -59,25 +59,6 @@
       </dl>
         </div>
       </section>
-      <section class="market-section" id="charts" tabindex="-1" aria-labelledby="market-title">
-        <div class="market-heading">
-          <div><p class="kicker"><span class="keyline"></span>Market charts</p><h2 id="market-title">Price &amp; volume.</h2></div>
-          <p>Follow three US stocks through the first half of 2011. Select a ticker and inspect a week to see how far the price moved and how many shares traded.</p>
-        </div>
-        <div class="market-board" id="stock-board">
-          <div class="market-instruments" role="group" aria-label="Choose a stock"></div>
-          <div class="market-plot-header">
-            <div><h3 id="stock-name">Boeing (BA)</h3><p class="market-period">Weekly · Jan–Jun 2011 · USD</p></div>
-            <div class="market-switch" role="group" aria-label="Price chart type"><button type="button" data-view="candles" aria-pressed="true">Candles</button><button type="button" data-view="line" aria-pressed="false">Close line</button></div>
-          </div>
-          <div id="stock-plot"></div>
-          <div class="market-inspect"><label for="stock-week">Inspect week</label><input id="stock-week" type="range" min="0" max="24" value="24" step="1"><output id="stock-date" for="stock-week"></output></div>
-          <dl class="market-values">
-            <div><dt>Open</dt><dd data-value="open"></dd></div><div><dt>High</dt><dd data-value="high"></dd></div><div><dt>Low</dt><dd data-value="low"></dd></div><div><dt>Close</dt><dd data-value="close"></dd></div><div><dt>Volume (shares)</dt><dd data-value="volume"></dd></div>
-          </dl>
-        </div>
-        <div class="market-source"><span><b class="up-mark" aria-hidden="true"></b>Close ≥ open</span><span><b class="down-mark" aria-hidden="true"></b>Close &lt; open</span><details><summary>Historical data source</summary><p>Selected weekly observations from Michael Brown’s <a href="https://doi.org/10.24432/C5788V" target="_blank" rel="noopener">Dow Jones Index dataset at UCI</a>, reproduced under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Prices are shown as published.</p></details></div>
-      </section>
       <section class="orientation" aria-labelledby="intro-title">
         <div><p class="kicker"><span class="keyline"></span>Welcome to Signal Desk</p><h2 id="intro-title">From research<br>to the trading desk.</h2></div>
         <div class="short-notes"><p><strong>Read the signal.</strong> The dashboard opens up one trading system, from its watchlist to the rule that triggers a trade.</p><p><strong>Look at the downside.</strong> Compare the gains with the deepest fall each portfolio experienced.</p><p><strong>Make the call.</strong> TraderLab puts you in charge of a fictional portfolio or a dealer’s order book.</p></div>
@@ -87,11 +68,39 @@
           <p class="kicker"><span class="keyline"></span>The method</p>
           <h2 id="method-title">Half core.<br>Half active.</h2>
           <p>Half the portfolio targets SPY. The other half looks for dips in the strongest names on the watchlist, using the same entry and exit rules each day.</p>
-          <a class="text-action" href="#strategy">Read the strategy rules</a>
+          <div class="method-links"><a class="text-action" href="#charts">See a watchlist example</a><a href="#strategy">Read the strategy rules</a></div>
         </div>
         <figure class="method-figure">
           <div class="method-image"><img src="split-study.webp" width="1200" height="800" loading="lazy" alt="Two layers of a terrain model separated to illustrate the portfolio split."></div>
           <figcaption><span><i class="swatch core-swatch"></i>50% SPY core</span><span><i class="swatch active-swatch"></i>50% active strategy</span></figcaption>
+        </figure>
+      </section>
+      <section class="market-section" id="charts" tabindex="-1" aria-labelledby="market-title">
+        <div class="market-heading">
+          <p class="kicker"><span class="keyline"></span>Watchlist study</p>
+          <h2 id="market-title">Reading a pullback.</h2>
+          <p>Start with Boeing’s June 2011 dip. Compare two weekly closing prices, then read the volume bars below to see whether trading picked up.</p>
+        </div>
+        <div class="market-example" id="stock-reading">
+          <p class="reading-date" id="reading-date">Week ending 24 June 2011</p>
+          <p id="reading-price"></p>
+          <p id="reading-volume"></p>
+          <a id="reading-profile" class="text-action" href="#watchlist/BA">Explore Boeing in the watchlist</a>
+        </div>
+        <figure class="market-figure" aria-labelledby="stock-name">
+        <div class="market-board" id="stock-board">
+          <div class="market-instruments" role="group" aria-label="Choose a stock"></div>
+          <div class="market-plot-header">
+            <div><h3 id="stock-name">Boeing (BA)</h3><p class="market-period">Weekly · Jan–Jun 2011 · USD</p></div>
+            <div class="market-switch" role="group" aria-label="Price chart type"><button type="button" data-view="candles" aria-pressed="true">Candles</button><button type="button" data-view="line" aria-pressed="false">Closing price</button></div>
+          </div>
+          <div id="stock-plot"></div>
+          <div class="market-inspect"><label for="stock-week">Inspect week</label><input id="stock-week" type="range" min="0" max="24" value="24" step="1"><output id="stock-date" for="stock-week"></output></div>
+          <dl class="market-values">
+            <div><dt>Open</dt><dd data-value="open"></dd></div><div><dt>High</dt><dd data-value="high"></dd></div><div><dt>Low</dt><dd data-value="low"></dd></div><div><dt>Close</dt><dd data-value="close"></dd></div><div><dt>Volume (shares)</dt><dd data-value="volume"></dd></div>
+          </dl>
+        </div>
+        <figcaption class="market-source"><span><b class="up-mark" aria-hidden="true"></b>Closed at or above open</span><span><b class="down-mark" aria-hidden="true"></b>Closed below open</span><details><summary>Historical data source</summary><p>Selected weekly observations from Michael Brown’s <a href="https://doi.org/10.24432/C5788V" target="_blank" rel="noopener">Dow Jones Index dataset at UCI</a>, reproduced under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Prices are shown as published.</p></details></figcaption>
         </figure>
       </section>
       <section class="results-section" id="replays" tabindex="-1" aria-labelledby="replays-title">

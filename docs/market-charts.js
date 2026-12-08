@@ -8,9 +8,15 @@
   const dateOutput = document.getElementById("stock-date");
   const selectors = board.querySelector(".market-instruments");
   const amounts = board.querySelectorAll("[data-value]");
+  const readingDate = document.getElementById("reading-date");
+  const readingPrice = document.getElementById("reading-price");
+  const readingVolume = document.getElementById("reading-volume");
+  const profileLink = document.getElementById("reading-profile");
   const names = {BA:"Boeing", KO:"Coca-Cola", MSFT:"Microsoft"};
   const money = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD"});
   const shares = new Intl.NumberFormat("en-US");
+  const millions = new Intl.NumberFormat("en-GB", {maximumFractionDigits:1});
+  const percentage = new Intl.NumberFormat("en-GB", {style:"percent", maximumFractionDigits:1});
   const calendar = new Intl.DateTimeFormat("en-GB", {timeZone:"UTC", day:"numeric", month:"short", year:"numeric"});
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const rowsFor = symbol => marketChartData.series[symbol];
@@ -42,6 +48,21 @@
     slider.value = String(selected);
     slider.setAttribute("aria-valuetext", label+" · close "+money.format(close)+", "+shares.format(volume)+" shares");
     dateOutput.textContent = label;
+    readingDate.textContent = "Week ending "+label;
+    const previous = rows[selected-1];
+    const volumeText = millions.format(volume/1e6)+" million shares traded";
+    if (previous) {
+      const priorClose = previous[4], priorVolume = previous[5];
+      const priceChange = percentage.format(Math.abs(close-priorClose)/priorClose);
+      const volumeChange = percentage.format(Math.abs(volume-priorVolume)/priorVolume);
+      const priceMove = close === priorClose ? "level with" : (close > priorClose ? "up " : "down ")+priceChange+" from";
+      const volumeMove = volume === priorVolume ? "the same as the week before" : volumeChange+(volume > priorVolume ? " more" : " fewer")+" than the week before";
+      readingPrice.textContent = names[ticker]+" closed at "+money.format(close)+", "+priceMove+" the previous week’s "+money.format(priorClose)+".";
+      readingVolume.textContent = volumeText+", "+volumeMove+".";
+    } else {
+      readingPrice.textContent = names[ticker]+" opened the first week at "+money.format(open)+" and closed at "+money.format(close)+".";
+      readingVolume.textContent = volumeText+". Select the following week to compare.";
+    }
     const values = {open:money.format(open),high:money.format(high),low:money.format(low),close:money.format(close),volume:shares.format(volume)};
     for (const cell of amounts) cell.textContent = values[cell.dataset.value];
     if (!coordinates) return;
@@ -96,6 +117,8 @@
     for (const button of selectors.querySelectorAll("button")) button.setAttribute("aria-pressed",String(button.dataset.symbol===ticker));
     for (const button of board.querySelectorAll("[data-view]")) button.setAttribute("aria-pressed",String(button.dataset.view===view));
     document.getElementById("stock-name").textContent = names[ticker]+" ("+ticker+")";
+    profileLink.href = "#watchlist/"+ticker;
+    profileLink.textContent = "Explore "+names[ticker]+" in the watchlist";
     slider.max = String(rowsFor(ticker).length-1);
     draw();
   }
