@@ -5,7 +5,7 @@
 .method-links { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 20px; }
 .method-links > a:last-child { font-size:15px; text-decoration:underline; text-underline-offset:4px; }
 .market-section {
-  --chart-green:#c4f177; --chart-orange:#ff792e; --chart-bg:#151915;
+  --chart-green:var(--lime); --chart-orange:var(--home-orange); --chart-bg:var(--panel);
   display:grid; grid-template-columns:minmax(210px,.74fr) minmax(0,1.65fr); grid-template-rows:auto auto;
   column-gap:clamp(28px,5vw,90px); row-gap:24px;
   background:var(--paper); color:#1b2118; padding:0 var(--gutter) clamp(56px,6vw,100px);

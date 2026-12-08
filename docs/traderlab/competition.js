@@ -291,8 +291,9 @@ updateUI=function(){
         sessionRivals().map(p=>`<article><strong>${p.name}</strong><p>Portfolio · ${p.fund}</p><p>Dealer · ${p.dealer}</p></article>`).join("")+'</div>';
     }
   }
-  for(const id of ["toggle","step","finishSession","buyBtn","sellBtn","sendQuote","hedgeBtn","v2Submit","v2HedgeAll","chatSend"])
+  for(const id of ["toggle","step","finishSession","buyBtn","sellBtn","hedgeBtn","v2Submit","v2HedgeAll","chatSend"])
     $(id).disabled=s.done || uiPage==="weekly";
+  $("sendQuote").disabled = s.done || uiPage === "weekly" || currentRFQ()?.state !== "open";
   $("reset").disabled=uiPage==="weekly";
   $("difficulty").disabled=uiPage==="weekly" || (!s.done && (s.t>0||s.buy.trades>0||s.bank.trades>0));
   if(typeof practiceRender==="function") practiceRender();

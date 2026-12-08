@@ -199,3 +199,24 @@ test("cancelling a practice switch preserves an active run and its RNG",()=>{
   run("advance(30);const before=JSON.stringify(s), rngBefore=random.state();confirm=()=>false;beginPractice('sell')");
   assert.equal(run("JSON.stringify(s)===before && random.state()===rngBefore"),true);
 });
+
+test("market updates preserve a draft thesis and changing the stock loads its saved note", () => {
+  const {run, element} = terminal();
+  element("chooseBuy").onclick();
+  element("thesis").value = "Review exposure before adding shares";
+  run("advance(10)");
+  assert.equal(element("thesis").value, "Review exposure before adding shares");
+  element("saveThesis").onclick();
+  run("selected='KO';renderBuy()");
+  assert.equal(element("thesis").value, "");
+  run("selected='GOOGL';renderBuy()");
+  assert.equal(element("thesis").value, "Review exposure before adding shares");
+});
+
+test("dealer quote submission requires an open client request", () => {
+  const {run, element} = terminal();
+  element("chooseSell").onclick();
+  assert.equal(element("sendQuote").disabled, false);
+  run("s.rfqs.length=0;updateUI()");
+  assert.equal(element("sendQuote").disabled, true);
+});

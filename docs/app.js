@@ -221,8 +221,8 @@ function showReplayBars() {
   if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
   container.classList.add("replay-waiting");
   const replayObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    container.classList.remove("replay-waiting");
+    if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .35)) return;
+    container.classList.replace("replay-waiting", "replay-entered");
     replayObserver.disconnect();
   }, {threshold: .35});
   replayObserver.observe(container);
