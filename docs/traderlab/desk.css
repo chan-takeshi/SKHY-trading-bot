@@ -62,3 +62,10 @@ select,input,textarea { background:#131711; border:1px solid #47513e; color:var(
 .replay-scroll tr>:first-child { text-align:left; }.replay-note { color:var(--muted); font-size:13px; }
 .match-actions { margin-block:16px; display:flex; flex-wrap:wrap; gap:10px; }
 @media(max-width:640px) { .rival-list,.replay-controls { grid-template-columns:minmax(0,1fr); } }
+.practice-box,.debrief-takeaway,#journalBrief .result-block { padding:clamp(16px,2.5vw,28px); margin:16px 0; border:1px solid var(--edge); border-radius:7px; background:var(--panel); }
+.debrief-takeaway { border-top:3px solid var(--amber); }.result-block { min-width:0; }
+.result-block select,.match-grid select { max-width:100%; min-width:0; }
+#weekly-brief { margin:4px 0 20px; }
+.insight-count { display:flex; justify-content:space-between; gap:16px; padding:7px 0; border-bottom:1px solid var(--edge); }
+.lab-brand .lab-report { font-size:13px; color:var(--muted); letter-spacing:0; order:3; }
+[id^="preview-"]:not(:empty) { background:var(--panel2); padding:10px; border-left:2px solid var(--cyan); margin:8px 0; }

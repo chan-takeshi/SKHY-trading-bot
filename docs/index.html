@@ -11,7 +11,11 @@
   <link rel="stylesheet" href="experience.css">
   <script src="instruments.js" defer></script>
   <script src="instrument-news.js" defer></script>
+  <link rel="stylesheet" href="feedback.css">
+  <link rel="stylesheet" href="mobile.css">
   <script src="app.js" defer></script>
+  <script src="feedback.js" defer></script>
+  <script src="mobile.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#home-main">Skip to content</a>
@@ -19,8 +23,10 @@
     <header class="site-mast">
       <div class="mast-inner">
         <a class="wordmark" href="#home" aria-label="Signal Desk home"><img src="mark.svg" width="32" height="32" alt="">Signal Desk</a>
-        <nav class="site-navigation" aria-label="Site">
+        <button type="button" class="phone-menu-toggle" id="phone-menu-toggle" aria-controls="site-navigation" aria-expanded="false">Menu</button>
+        <nav id="site-navigation" class="site-navigation" aria-label="Site">
           <a href="#method">Method</a><a href="#replays">Replay results</a><a href="#simulator">TraderLab</a><a class="mast-enter" href="#overview">Open dashboard</a>
+          <button type="button" data-report class="phone-menu-report">Report a problem</button>
         </nav>
       </div>
     </header>
@@ -81,7 +87,7 @@
       </section>
       <section class="orientation closing-review" aria-labelledby="debrief-head"><div><p class="kicker"><span class="keyline"></span>After the session</p><h2 id="debrief-head">Where did your<br>score come from?</h2></div><div class="short-notes"><p><strong>See who finished ahead.</strong> Each desk gets a score out of 100. The breakdown shows what you earned for performance, risk control and how you handled the desk.</p><p><strong>Trace the turning point.</strong> Open your largest drawdown to see which positions contributed to the loss. Resize one fill on the recorded price path and compare the outcome.</p><p><strong>Try one change.</strong> Use the feedback to choose a different position size or quote, then replay the same starting scenario.</p></div></section>
     </main>
-    <footer class="home-footer"><a class="wordmark" href="#home"><img src="mark.svg" height="26" width="26" alt="">Signal Desk</a><a href="#simulator">TraderLab</a><a href="#overview">Open dashboard</a></footer>
+    <footer class="home-footer"><button type="button" class="report-link" data-report>Report a problem</button><a class="wordmark" href="#home"><img src="mark.svg" height="26" width="26" alt="">Signal Desk</a><a href="#simulator">TraderLab</a><a href="#overview">Open dashboard</a></footer>
   </div>
   <aside class="sidebar" hidden>
     <a href="#home" class="brand" aria-label="Signal Desk home"><img src="mark.svg" alt="" width="33" height="33"><span>Signal Desk</span></a>
@@ -98,7 +104,7 @@
   <div class="shell" hidden>
     <header class="topbar">
       <div class="crumb"><i data-icon="panel"></i><span>Workspace</span><em>/</em><strong id="crumb">Overview</strong></div>
-      <div class="top-actions"><span class="paper"><b></b>Paper trading</span><span class="divider"></span><a class="source-btn" href="https://github.com/chan-takeshi/SKHY-trading-bot" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span></a></div>
+      <div class="top-actions"><button type="button" class="report-link" data-report>Report a problem</button><span class="paper"><b></b>Paper trading</span><span class="divider"></span><a class="source-btn" href="https://github.com/chan-takeshi/SKHY-trading-bot" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span></a></div>
     </header>
     <main id="main-content" tabindex="-1"></main>
     <footer><span>Signal Desk</span><span>Historical research · USD</span></footer>

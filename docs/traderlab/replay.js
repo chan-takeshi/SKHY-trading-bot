@@ -4,6 +4,7 @@ const newTape = () => ({fills:[],marks:[[0,0,0]]});
 function recordDecision(desk,fill,cost) {
   const tape=s.decisionTape?.[desk];
   if(!tape) return;
+  if(tape.fills.length===0) labMilestone("first-fill");
   tape.fills.push({t:fill.t,id:fill.id,side:fill.side,qty:fill.qty,price:fill.price,cost,source:fill.source});
   // Inventory and cash have both settled when the execution is recorded.
   const book=desk==="buy"?s.buy:s.bank;
@@ -123,5 +124,5 @@ function replayCard(desk) {
   const tip=size===100?"Choose a smaller size to test how much risk this fill added.":dd<-.005?"On your next run, try splitting a similar order into smaller fills and compare the drawdown.":dd>.005?"This fill helped limit the worst loss. Test a different fill before reducing a similar position.":"Try another fill or review the stock with the largest negative contribution in the table.";
   return head+pos+`<h2>Resize one fill</h2><p>Choose a trade that was open at the peak or executed during the fall.</p><div class="replay-controls"><label>Executed fill<select id="decision-order">${options}</select></label><label>Size to replay<select id="decision-size">${[0,25,50,75,100].map(v=>`<option value="${v}" ${v===size?"selected":""}>${v}% · ${n(Math.floor(f.qty*v/100),0)} shares</option>`).join("")}</select></label></div>
   <p>Original execution · ${escapeHTML(f.source)} · ${f.cost<0?"commission earned":"fees paid"} ${money(Math.abs(f.cost),2)}</p><div class="replay-scroll"><table><thead><tr><th>Session comparison</th><th>Recorded</th><th>Replayed</th></tr></thead><tbody>${comparison}</tbody></table></div><p aria-live="polite"><b>${reason}.</b> ${outcome} ${tip}</p>
-  <p class="replay-note">Prices, execution prices and other order requests follow the recorded run. Costs and commissions scale with filled shares. Later portfolio orders are capped by available cash and holdings. ${alt.clipped} later fill(s) resized.</p></div></section>`;
+  <p class="replay-note">Prices, execution prices and other order requests follow the recorded run. Costs and commissions scale with filled shares. Later portfolio orders are capped by available cash and holdings. ${alt.clipped} later fill(s) resized.</p>${feedbackPrompt(desk)}</div></section>`;
 }

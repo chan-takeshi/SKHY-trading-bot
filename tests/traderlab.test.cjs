@@ -20,7 +20,7 @@ function terminal() {
   const context=vm.createContext({console,crypto:{getRandomValues(a){a[0]=2026;return a;}},document:{getElementById:element,querySelectorAll(){return [];},addEventListener(){}},
     window:{addEventListener(){}},localStorage:{setItem:(k,v)=>saved.set(k,v),getItem:k=>saved.get(k)},confirm:()=>true,
     clearTimeout(){},setTimeout(){},clearInterval(){},setInterval(){return 1;}});
-  for(const name of ["scenario.js","replay.js","terminal.js","competition.js"]) vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context,{filename:name});
+  for(const name of ["scenario.js","replay.js","terminal.js","../feedback.js","journal.js","debrief.js","weekly.js","weekly-ui.js","../mobile.js","insights.js","competition.js","practice.js"]) vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context,{filename:name});
   return {run:code=>vm.runInContext(code,context),element,saved};
 }
 test("a full market closes with finite P&L, distinct competitive books and immutable results",()=>{
@@ -162,4 +162,40 @@ test("smaller prior buys constrain later exits, and no-trade sessions give an ho
   assert.equal(result.closing,495);
   element("reset").onclick();element("finishSession").onclick();
   assert.match(element("matchBody").innerHTML,/no peak-to-trough loss/);
+});
+
+test("guided portfolio practice projects the real fill and stops at two minutes",()=>{
+  const {run,element}=terminal();
+  run("beginPractice('buy');practiceRender()");
+  assert.equal(run("s.practice.desk"),"buy");
+  assert.match(element("preview-buy").innerHTML,/Weight/);
+  run("const ex=quickOrderEstimate(selected,'buy',100,'exchange'), projected=tradeProjection('buy',selected,'buy',100,ex.price,ex.fee);");
+  element("buyBtn").onclick();
+  assert.equal(run("s.buy.cash===projected.cash && s.buy.pos.GOOGL.qty===projected.after"),true);
+  run("advance(200);practiceRender()");
+  assert.equal(run("s.t===120 && s.done && uiPage==='match'"),true);
+  assert.match(element("practice-result").innerHTML,/original fill contributes/);
+  run("startMarket(true)");
+  assert.equal(run("Boolean(s.practice)"),false);
+});
+
+test("dealer practice fills the quoted request and previews never consume market randomness",()=>{
+  const {run,element}=terminal();
+  run("beginPractice('sell');practiceRender()");
+  assert.match(element("preview-quote").innerHTML,/Gross inventory/);
+  run("const rngBefore=random.state(), request=currentRFQ(), stockId=request.idTicker, offered=request.side==='buy' ? Number($('quoteAsk').value) : Number($('quoteBid').value), qty=Math.min(100,request.remaining), side=request.side==='buy'?'sell':'buy';");
+  run("previewDealerQuote();quickOrderEstimate(stockId,'buy',qty,'rfq');previewHedge()");
+  assert.equal(run("rngBefore===random.state()"),true);
+  const cash=run("tradeProjection('sell',stockId,side,qty,offered,0).cash");
+  element("sendQuote").onclick();
+  assert.equal(run("s.bank.fills"),1);
+  assert.equal(run("s.bank.cash"),cash);
+  run("advance(120);practiceRender()");
+  assert.match(element("practice-result").innerHTML,/dealer inventory/);
+});
+
+test("cancelling a practice switch preserves an active run and its RNG",()=>{
+  const {run}=terminal();
+  run("advance(30);const before=JSON.stringify(s), rngBefore=random.state();confirm=()=>false;beginPractice('sell')");
+  assert.equal(run("JSON.stringify(s)===before && random.state()===rngBefore"),true);
 });

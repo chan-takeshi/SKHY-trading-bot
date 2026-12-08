@@ -250,9 +250,10 @@ function renderMatch() {
   const table=sorted.map(r=>`<tr><td>${1+rows.filter(x=>x.grade.score>r.grade.score).length}</td><td><b>${r.name}</b><small>${r.style}</small></td><td>${money(r.grade.m.pnl)}</td><td>${r.grade.score}</td></tr>`).join("");
   const why=fund?"Excess return earns 25 of 50 points at the benchmark and moves five points per percentage point of excess return. Drawdown control falls from 30 to zero at a 12% loss from peak, measured against starting capital. Portfolio discipline rewards time with cash and each holding at or below 30%.":
     "Net P&L earns half credit at break-even and reaches its bounds at ±$50,000. Client coverage reaches full credit when half of incoming requests are filled. Inventory discipline rewards time with gross inventory at or below $2 million.";
-  $("matchBody").innerHTML=`<div class="match-grid"><article class="result-block"><p class="lab-kicker">${fund?"Portfolio":"Dealer"} score</p><div class="score-number">${g.score}<small>/100</small></div><p>Rank ${rank} of 3 · ${fund?human.trades+" fills":human.fills+" client fills"}</p><div class="score-parts">${breakdown}</div></article><article class="result-block"><h2>Desk standings</h2><table class="ranks"><thead><tr><th>Rank</th><th>Competitor</th><th>Net P&L</th><th>Score</th></tr></thead><tbody>${table}</tbody></table><p>All three books use the same prices and cost model. Rival fills are recorded independently.</p></article></div>
+  $("matchBody").innerHTML=`${debriefHTML(desk,rows,"takeaway")}<div class="match-grid"><article class="result-block"><p class="lab-kicker">${fund?"Portfolio":"Dealer"} score</p><div class="score-number">${g.score}<small>/100</small></div><p>Rank ${rank} of 3 · ${fund?human.trades+" fills":human.fills+" client fills"}</p><div class="score-parts">${breakdown}</div></article><article class="result-block"><h2>Desk standings</h2><table class="ranks"><thead><tr><th>Rank</th><th>Competitor</th><th>Net P&L</th><th>Score</th></tr></thead><tbody>${table}</tbody></table><p>All three books use the same prices and cost model. Rival fills are recorded independently.</p></article></div>
   <div class="match-grid"><article class="result-block"><h2>Session history</h2><div class="desk-switch"><button data-chart="1" aria-pressed="${chartMeasure===1}">Net P&L</button><button data-chart="2" aria-pressed="${chartMeasure===2}">Net exposure</button></div>${lineChart(rows,chartMeasure)}<p class="chart-key"><span>You</span>${profiles.map(p=>"<span>"+p.name+"</span>").join("")}</p></article><article class="result-block"><h2>${s.done?"For your next session":"Desk feedback"}</h2>${coaching(human,rows[0].stats,desk,g).map(t=>"<p>"+t+"</p>").join("")}<p>Execution fees paid · ${money(human.fees)}${fund?"":" · Client commission earned · "+money(human.comm)}</p></article></div>
   ${replayCard(desk)}
+  ${debriefHTML(desk,rows,"details")}${journalHTML(desk)}
   <details class="score-method"><summary>How the score works</summary><p>${why} Each component is bounded by its weight. A desk with no ${fund?"portfolio fills":"client fills"} scores zero. Equal scores share a rank. Open positions are valued at the final mid-price.</p></details>${s.done && s.scenarioVersion===1 ? '<div class="match-actions"><button data-repeat-current>Replay this market</button><button data-new-market>Draw a new market</button></div>' : ""}`;
 }
 function finishMatch() {
@@ -264,6 +265,7 @@ function finishMatch() {
     for(const a of match.agents) observeBook(a.stats[desk],a[desk],desk,false);
   }
   s.done=true;
+  journalFinish();labMilestone("session-finished");
   for(const o of v2.orders) if(o.status==="working"){o.status="expired";o.cancelReason="session end";}
   for(const r of s.rfqs) if(r.state==="open") r.state="expired";
   s.bank.hedgeJobs=[];
@@ -279,6 +281,7 @@ stepSecond=function(){
 const terminalUpdate=updateUI;
 updateUI=function(){
   terminalUpdate();renderMatch();
+  if(uiPage==="brief") journalRenderBrief();
   if(uiPage==="brief"){
     const lineup=$("lineup"), key=seedBase+"/"+(s.scenarioVersion||0);
     if(lineup.dataset.seed!==key){
@@ -288,14 +291,22 @@ updateUI=function(){
     }
   }
   for(const id of ["toggle","step","finishSession","buyBtn","sellBtn","sendQuote","hedgeBtn","v2Submit","v2HedgeAll","chatSend"])
-    $(id).disabled=s.done;
+    $(id).disabled=s.done || uiPage==="weekly";
+  $("reset").disabled=uiPage==="weekly";
+  $("difficulty").disabled=uiPage==="weekly" || (!s.done && (s.t>0||s.buy.trades>0||s.bank.trades>0));
+  if(typeof practiceRender==="function") practiceRender();
+  if(typeof mobileDeskRender==="function") mobileDeskRender();
 };
 const terminalShowPage=showPage;
 showPage=function(page){
   if(page==="buy"||page==="sell") reviewDesk=page;
+  if(page==="weekly" && s.run) toggle();
   terminalShowPage(page);
+  if(page==="weekly") void weeklyOpen();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.page===page?"page":"false"));
 };
+$("difficulty").addEventListener("change",()=>{if(!s.t&&!s.buy.trades&&!s.bank.trades && s.journal) s.journal.difficulty=$("difficulty").value;});
+$("weekly-brief").onclick=()=>showPage("weekly");
 $("chooseBuy").onclick=()=>showPage("buy");$("chooseSell").onclick=()=>showPage("sell");
 $("reviewBuy").onclick=()=>{reviewDesk="buy";renderMatch();};$("reviewSell").onclick=()=>{reviewDesk="sell";renderMatch();};
 function startMarket(fresh){
@@ -316,20 +327,22 @@ for(const [id,desk] of [["buyScore","buy"],["sellScore","sell"]]){
     if(!event.target.closest("[data-review-fall]")) return;
     reviewDesk=desk;
     Object.assign(replayUI,{session:s,desk,open:true,order:-1,percent:50});
-    showPage("match");$("matchBody").querySelector("[data-fall]")?.focus();
+    labMilestone("opened-replay");showPage("match");$("matchBody").querySelector("[data-fall]")?.focus();
   });
 }
 $("matchBody").addEventListener("click",event=>{
+  if(debriefEvent(event,reviewDesk)) return;
   const button=event.target.closest("[data-chart]");
   if(button){chartMeasure=Number(button.dataset.chart);renderMatch();return;}
   if(event.target.closest("[data-fall]")){
-    replayUI.open=!replayUI.open;renderMatch();
+    replayUI.open=!replayUI.open;if(replayUI.open) labMilestone("opened-replay");renderMatch();
     $("matchBody").querySelector("[data-fall]")?.focus({preventScroll:true});
   }else if(event.target.closest("[data-repeat-current]")){
     $("seed").value=seedBase;startMarket(false);
   }else if(event.target.closest("[data-new-market]")) startMarket(true);
 });
 $("matchBody").addEventListener("change",event=>{
+  if(debriefEvent(event,reviewDesk)) return;
   const {id,value}=event.target;
   if(id==="decision-order") replayUI.order=Number(value);
   else if(id==="decision-size" && [0,25,50,75,100].includes(Number(value))) replayUI.percent=Number(value);

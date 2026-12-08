@@ -194,3 +194,5 @@
   .zoom-scene::after { display: none; }.scene-sticky { position: static; }
   .terrain-image { --terrain-scale: 1 !important; }.method-image img { transform: none; }
 }
+.report-link { background:transparent; border:0; color:inherit; font:inherit; cursor:pointer; padding:6px; }
+.home-footer .wordmark { order:-1; }

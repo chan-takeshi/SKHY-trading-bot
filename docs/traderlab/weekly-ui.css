@@ -1,0 +1,15 @@
+#weeklyBody { max-width: 1200px; margin-inline: auto; }
+#weeklyBody>.result-block,#weeklyBody>.score-method { margin-block: 16px; }
+#weeklyBody .weekly-headline { border-left: 3px solid #ff792e; padding: 8px 14px; color: var(--text); font-size: 18px; }
+.weekly-status { color: var(--muted); min-height: 1.25em; }
+.weekly-status:empty { min-height: 0; margin: 0; }
+.weekly-prices { display: flex; flex-wrap: wrap; gap: 7px 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.weekly-prices b { margin-right: 3px; }
+.weekly-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 18px; margin-block: 15px; }
+.weekly-metrics>div { border-top: 1px solid var(--edge); padding-top: 8px; }
+.weekly-metrics small,.weekly-metrics strong { display: block; }
+.weekly-metrics small { color: var(--muted); }
+.weekly-metrics strong { font-size: clamp(15px,1.65vw,23px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.weekly-preview { color: var(--muted); }
+#weeklyBody .ranks th[scope=row] { white-space: normal; text-align: left; }
+#weeklyBody [data-week-action] { margin: 4px 4px 4px 0; }
