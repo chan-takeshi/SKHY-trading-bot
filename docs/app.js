@@ -184,6 +184,7 @@ const scene = document.querySelector(".zoom-scene");
 const stickyScene = document.querySelector(".scene-sticky");
 const stage = document.querySelector(".scene-stage");
 const allocationImage = document.querySelector(".method-image");
+const replayFigure = document.querySelector(".replay-figure");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let frame = 0;
 
@@ -194,6 +195,11 @@ function drawLandingMotion() {
   const travel = Math.max(1, box.height - stickyScene.offsetHeight);
   const top = parseFloat(getComputedStyle(stickyScene).top) || 0;
   const progress = Math.min(1, Math.max(0, (top - box.top) / travel));
+  const equityBox = replayFigure.getBoundingClientRect();
+  // Start when the top enters the screen. Finish when both centres align.
+  const fillDistance = (innerHeight + equityBox.height) / 2;
+  const fill = Math.min(1, Math.max(0, (innerHeight - equityBox.top) / Math.max(1, fillDistance)));
+  replayFigure.style.setProperty("--replay-fill", fill.toFixed(4));
   stage.style.setProperty("--terrain-scale", (1 + progress * (innerWidth < 760 ? .68 : 1.05)).toFixed(4));
   stage.style.setProperty("--track-offset", (progress * 65).toFixed(1) + "%");
   const splitBox = allocationImage.getBoundingClientRect();
@@ -218,14 +224,6 @@ function showReplayBars() {
     '</b></p><div class="replay-track" aria-hidden="true"><i style="width:' +
     (numericEquity(run) / largest * 100) + '%"></i></div></div>'
   ).join("");
-  if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
-  container.classList.add("replay-waiting");
-  const replayObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .35)) return;
-    container.classList.replace("replay-waiting", "replay-entered");
-    replayObserver.disconnect();
-  }, {threshold: .35});
-  replayObserver.observe(container);
 }
 function render() {
   observer?.disconnect();

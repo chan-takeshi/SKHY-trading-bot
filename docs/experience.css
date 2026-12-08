@@ -211,8 +211,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .zoom-scene::after { height:60svh; }
   .method-image img { transform:translateY(var(--method-travel,0%)) scale(var(--split-scale,1.18)); }
-  .replay-track i { transform-origin:left;  }
-  .replay-waiting .replay-track i { transform:scaleX(0); }
-  .replay-entered .replay-track i { animation: replay-fill 1100ms cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes replay-fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  .replay-track i {
+    transform-origin: left;
+    transform: scaleX(var(--replay-fill, 0));
+  }
 }
