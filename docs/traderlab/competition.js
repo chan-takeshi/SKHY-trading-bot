@@ -4,10 +4,6 @@
 // and existing execution costs without changing another competitor's prices.
 const CAPITAL = 20_000_000;
 const INVENTORY_GUIDE = 2_000_000;
-const RIVALS = [
-  { name: "Meridian", fund: "Follows recent leadership", dealer: "Quotes tightly and hedges quickly" },
-  { name: "Harbour", fund: "Favours quieter stocks", dealer: "Quotes smaller size and carries inventory" }
-];
 const freshStats = () => ({ peak: 0, drawdown: 0, samples: 0, compliant: 0, maxExposure: 0, history: [[0, 0, 0]] });
 let reviewDesk = "buy";
 let chartMeasure = 1;
@@ -42,7 +38,7 @@ function readSession(raw) {
   for(const {id} of STOCKS) if(data.stocks[id].price<=0||data.stocks[id].id!==id) throw Error("Invalid instrument");
   if(data.match){
     requireShape(data.match,newMatch());
-    if(data.match.agents.length!==RIVALS.length) throw Error("Missing competitor");
+    if(data.match.agents.length!==2) throw Error("Missing competitor");
     for(const stats of [data.match.user,...data.match.agents.map(a=>a.stats)]){
       for(const desk of ["buy","sell"]){
         if(!stats[desk].history.length || stats[desk].history.some(point=>point.length!==3)) throw Error("Invalid match history");
@@ -55,6 +51,20 @@ function readSession(raw) {
     for(const key of ["orders","execution","alerts","funds","realizations","fills","newsSurprise","portfolioNotes"]) if(!Array.isArray(ext[key])) throw Error("Missing execution history");
     if(!Number.isFinite(ext.risk?.bankLimit)||!CLIENTS.every(c=>typeof ext.clientProfiles?.[c.id]?.focus==="string")) throw Error("Invalid desk settings");
   }
+  if(data.scenarioVersion!==undefined && data.scenarioVersion!==1) throw Error("Unsupported scenario");
+  if(data.decisionTape){
+    for(const k of STOCKS) if(data.stocks[k.id].history.length!==data.t+1) throw Error("Incomplete price history");
+    for(const desk of ["buy","sell"]){
+      const tape=data.decisionTape[desk];
+      if(!Array.isArray(tape?.fills)||!Array.isArray(tape.marks)||!tape.marks.length) throw Error("Missing replay data");
+      const tick=t=>Number.isInteger(t)&&t>=0&&t<=data.t;
+      if(tape.fills.some((f,i)=>!f||!tick(f.t)||(i && f.t<tape.fills[i-1].t)||!STOCKS.some(k=>k.id===f.id)||
+        !["buy","sell"].includes(f.side)||!Number.isSafeInteger(f.qty)||f.qty<1||!Number.isFinite(f.price)||f.price<=0||
+        !Number.isFinite(f.cost)||typeof f.source!=="string")) throw Error("Invalid replay fill");
+      if(tape.marks.some((p,i)=>!Array.isArray(p)||p.length!==3||!tick(p[0])||!Number.isInteger(p[1])||p[1]<0||
+        p[1]>tape.fills.length||!Number.isFinite(p[2])||(i && (p[0]<tape.marks[i-1][0]||p[1]<tape.marks[i-1][1])))) throw Error("Invalid replay marks");
+    }
+  }
   return snapshot;
 }
 
@@ -64,7 +74,7 @@ function newBook(cash) {
 }
 function newMatch() {
   return { start:s.t, lastRequest:0, user:{buy:freshStats(),sell:freshStats()},
-    agents:RIVALS.map(() => ({buy:newBook(CAPITAL),sell:newBook(0),stats:{buy:freshStats(),sell:freshStats()}})) };
+    agents:Array.from({length:2},() => ({buy:newBook(CAPITAL),sell:newBook(0),stats:{buy:freshStats(),sell:freshStats()}})) };
 }
 function matchState() {
   if (!s.match) s.match = newMatch();
@@ -100,15 +110,18 @@ function exchangeFill(book,id,side,qty) {
   const ex = exchangePrice(id,side,qty);
   shadowFill(book,id,side,qty,ex.price,ex.fee);
 }
-function rebalanceAgent(book,index) {
+function rebalanceAgent(book,profile) {
   const ordered = STOCKS.map(k => {
     const h=stock(k.id).history, before=h[Math.max(0,h.length-61)];
     const momentum=mid(k.id)/before-1;
     const changes=h.slice(-31).map((v,i,a) => i ? Math.abs(v/a[i-1]-1) : 0);
     const risk=changes.reduce((sum,v)=>sum+v,0)/changes.length;
-    return {id:k.id,signal:index===0 ? momentum : -(risk+k.vol*.3)};
+    const news=s.news.find(e=>e.ticker===k.id && Number.isFinite(e.shock));
+    const signals={trend:momentum,quiet:-(risk+k.vol*.3),reversal:-momentum,balanced:0,
+      news:news?news.shock*Math.exp(-(s.t-news.t)/180):0,riskTrend:momentum/(risk+k.vol*.3)};
+    return {id:k.id,signal:signals[profile.style]};
   }).sort((a,b)=>b.signal-a.signal);
-  const weights=index===0 ? [.29,.25,.17,.12,.08] : [.26,.24,.19,.13,.10];
+  const weights=profile.weights;
   const equity=bookValue(book);
   const orders=ordered.map((k,i)=>({id:k.id,delta:Math.trunc(equity*weights[i]/mid(k.id))-book.pos[k.id].qty})).sort((a,b)=>a.delta-b.delta);
   for(const {id,delta} of orders){
@@ -122,11 +135,14 @@ function rebalanceAgent(book,index) {
     }
   }
 }
-function quoteAsAgent(book,index,r) {
+function quoteAsAgent(book,profile,r) {
   const id=r.idTicker, px=mid(id), sign=r.side==="buy"?1:-1, q=spreads(id);
-  const price=(sign>0?q.ask:q.bid)+sign*px*(index===0?.00005:.00045);
-  const commission=index===0?1:3;
-  const size=Math.max(1,Math.floor(r.qty*(index===0?.9:.55)));
+  const newsPremium=profile.style==="news" && s.news.some(e=>e.ticker===id&&s.t-e.t<60)?3:0;
+  const reducesInventory=book.pos[id].qty*sign>0;
+  const sizeFactor=profile.style==="reversal" && reducesInventory?1:profile.size;
+  const price=(sign>0?q.ask:q.bid)+sign*px*(profile.edge+newsPremium)/10000;
+  const commission=profile.fee;
+  const size=Math.max(1,Math.floor(r.qty*sizeFactor));
   const outcome=assessClientQuote(r,price,commission,size,book.relationships[r.client]);
   book.quotes++;
   if(outcome.accept){
@@ -144,6 +160,7 @@ function moments(book,desk) {
 }
 function observeBook(stats,book,desk,recordTime) {
   const now=moments(book,desk);
+  if(book===(desk==="buy"?s.buy:s.bank)) recordDecisionMark(desk,now.pnl);
   stats.peak=Math.max(stats.peak,now.pnl);
   stats.drawdown=Math.max(stats.drawdown,stats.peak-now.pnl);
   stats.maxExposure=Math.max(stats.maxExposure,now.gross);
@@ -161,13 +178,15 @@ function competitionTick() {
   const match=matchState();
   if(match.start>0) return; // A legacy save has no comparable rival history.
   const requests=s.rfqs.filter(r=>Number(r.id.slice(1))>match.lastRequest).reverse();
+  const profiles=sessionRivals();
   for(const [i,agent] of match.agents.entries()){
-    if(s.t===1 || s.t%(i===0?60:120)===0) rebalanceAgent(agent.buy,i);
-    for(const r of requests) quoteAsAgent(agent.sell,i,r);
-    if(s.t%(i===0?10:35)===0){
+    const profile=profiles[i];
+    if(s.t===1 || s.t%profile.rebalance===0) rebalanceAgent(agent.buy,profile);
+    for(const r of requests) quoteAsAgent(agent.sell,profile,r);
+    if(s.t%profile.hedgeEvery===0){
       for(const k of STOCKS){
         const held=agent.sell.pos[k.id].qty;
-        exchangeFill(agent.sell,k.id,held>0?"sell":"buy",Math.ceil(Math.abs(held)*(i===0?.85:.45)));
+        exchangeFill(agent.sell,k.id,held>0?"sell":"buy",Math.ceil(Math.abs(held)*profile.hedge));
       }
     }
   }
@@ -222,7 +241,8 @@ function renderMatch() {
   $("reviewBuy").setAttribute("aria-pressed",String(fund));$("reviewSell").setAttribute("aria-pressed",String(!fund));
   $("reviewState").textContent=(s.done?"Final results":"Live standings")+" · "+formatTime(s.t);
   if(match.start>0){$("matchBody").innerHTML="<p>This earlier save predates the rivals. Use Trade review for this session, or reset to start a ranked session.</p>";return;}
-  const rows=[{name:"You",style:"Your desk",book:human,stats:match.user[desk]},...match.agents.map((a,i)=>({name:RIVALS[i].name,style:RIVALS[i][fund?"fund":"dealer"],book:a[desk],stats:a.stats[desk]}))];
+  const profiles=sessionRivals();
+  const rows=[{name:"You",style:"Your desk",book:human,stats:match.user[desk]},...match.agents.map((a,i)=>({name:profiles[i].name,style:profiles[i][fund?"fund":"dealer"],book:a[desk],stats:a.stats[desk]}))];
   for(const row of rows) row.grade=grade(row.book,row.stats,desk);
   const sorted=[...rows].sort((a,b)=>b.grade.score-a.grade.score);
   const rank=1+rows.filter(r=>r.grade.score>rows[0].grade.score).length, g=rows[0].grade;
@@ -231,8 +251,9 @@ function renderMatch() {
   const why=fund?"Excess return earns 25 of 50 points at the benchmark and moves five points per percentage point of excess return. Drawdown control falls from 30 to zero at a 12% loss from peak, measured against starting capital. Portfolio discipline rewards time with cash and each holding at or below 30%.":
     "Net P&L earns half credit at break-even and reaches its bounds at ±$50,000. Client coverage reaches full credit when half of incoming requests are filled. Inventory discipline rewards time with gross inventory at or below $2 million.";
   $("matchBody").innerHTML=`<div class="match-grid"><article class="result-block"><p class="lab-kicker">${fund?"Portfolio":"Dealer"} score</p><div class="score-number">${g.score}<small>/100</small></div><p>Rank ${rank} of 3 · ${fund?human.trades+" fills":human.fills+" client fills"}</p><div class="score-parts">${breakdown}</div></article><article class="result-block"><h2>Desk standings</h2><table class="ranks"><thead><tr><th>Rank</th><th>Competitor</th><th>Net P&L</th><th>Score</th></tr></thead><tbody>${table}</tbody></table><p>All three books use the same prices and cost model. Rival fills are recorded independently.</p></article></div>
-  <div class="match-grid"><article class="result-block"><h2>Session history</h2><div class="desk-switch"><button data-chart="1" aria-pressed="${chartMeasure===1}">Net P&L</button><button data-chart="2" aria-pressed="${chartMeasure===2}">Net exposure</button></div>${lineChart(rows,chartMeasure)}<p class="chart-key"><span>You</span><span>Meridian</span><span>Harbour</span></p></article><article class="result-block"><h2>${s.done?"For your next session":"Desk feedback"}</h2>${coaching(human,rows[0].stats,desk,g).map(t=>"<p>"+t+"</p>").join("")}<p>Execution fees paid · ${money(human.fees)}${fund?"":" · Client commission earned · "+money(human.comm)}</p></article></div>
-  <details class="score-method"><summary>How the score works</summary><p>${why} Each component is bounded by its weight. A desk with no ${fund?"portfolio fills":"client fills"} scores zero. Equal scores share a rank. Open positions are valued at the final mid-price.</p></details>`;
+  <div class="match-grid"><article class="result-block"><h2>Session history</h2><div class="desk-switch"><button data-chart="1" aria-pressed="${chartMeasure===1}">Net P&L</button><button data-chart="2" aria-pressed="${chartMeasure===2}">Net exposure</button></div>${lineChart(rows,chartMeasure)}<p class="chart-key"><span>You</span>${profiles.map(p=>"<span>"+p.name+"</span>").join("")}</p></article><article class="result-block"><h2>${s.done?"For your next session":"Desk feedback"}</h2>${coaching(human,rows[0].stats,desk,g).map(t=>"<p>"+t+"</p>").join("")}<p>Execution fees paid · ${money(human.fees)}${fund?"":" · Client commission earned · "+money(human.comm)}</p></article></div>
+  ${replayCard(desk)}
+  <details class="score-method"><summary>How the score works</summary><p>${why} Each component is bounded by its weight. A desk with no ${fund?"portfolio fills":"client fills"} scores zero. Equal scores share a rank. Open positions are valued at the final mid-price.</p></details>${s.done && s.scenarioVersion===1 ? '<div class="match-actions"><button data-repeat-current>Replay this market</button><button data-new-market>Draw a new market</button></div>' : ""}`;
 }
 function finishMatch() {
   if(s.done) return;
@@ -258,6 +279,14 @@ stepSecond=function(){
 const terminalUpdate=updateUI;
 updateUI=function(){
   terminalUpdate();renderMatch();
+  if(uiPage==="brief"){
+    const lineup=$("lineup"), key=seedBase+"/"+(s.scenarioVersion||0);
+    if(lineup.dataset.seed!==key){
+      lineup.dataset.seed=key;
+      lineup.innerHTML='<h2>Your opponents</h2><p>Two strategy bots share your market. Scenario '+seedBase+'</p><div class="rival-list">'+
+        sessionRivals().map(p=>`<article><strong>${p.name}</strong><p>Portfolio · ${p.fund}</p><p>Dealer · ${p.dealer}</p></article>`).join("")+'</div>';
+    }
+  }
   for(const id of ["toggle","step","finishSession","buyBtn","sellBtn","sendQuote","hedgeBtn","v2Submit","v2HedgeAll","chatSend"])
     $(id).disabled=s.done;
 };
@@ -269,9 +298,43 @@ showPage=function(page){
 };
 $("chooseBuy").onclick=()=>showPage("buy");$("chooseSell").onclick=()=>showPage("sell");
 $("reviewBuy").onclick=()=>{reviewDesk="buy";renderMatch();};$("reviewSell").onclick=()=>{reviewDesk="sell";renderMatch();};
+function startMarket(fresh){
+  let seed=Number($("seed").value);
+  if(!fresh && (!Number.isInteger(seed)||seed<1||seed>4294967295)) return toast("Enter a whole scenario seed from 1 to 4294967295.");
+  if(!s.done && (s.t||s.buy.trades||s.bank.trades||s.bank.quotes||v2.orders.length) &&
+    !confirm("Start a new session and discard unsaved progress on both desks?")) return;
+  if(fresh) seed=freshSeed(s.scenarioVersion===1?buildScenario(seedBase):undefined);
+  $("seed").value=seed;
+  reviewDesk="buy";chartMeasure=1;reset();matchState();showPage("brief");
+  window.scrollTo?.(0,0);
+}
+$("reset").onclick=()=>startMarket(true);
+$("guideReset").onclick=()=>startMarket(true);
+$("repeatSeed").onclick=()=>startMarket(false);
+for(const [id,desk] of [["buyScore","buy"],["sellScore","sell"]]){
+  $(id).addEventListener("click",event=>{
+    if(!event.target.closest("[data-review-fall]")) return;
+    reviewDesk=desk;
+    Object.assign(replayUI,{session:s,desk,open:true,order:-1,percent:50});
+    showPage("match");$("matchBody").querySelector("[data-fall]")?.focus();
+  });
+}
 $("matchBody").addEventListener("click",event=>{
   const button=event.target.closest("[data-chart]");
-  if(button){chartMeasure=Number(button.dataset.chart);renderMatch();}
+  if(button){chartMeasure=Number(button.dataset.chart);renderMatch();return;}
+  if(event.target.closest("[data-fall]")){
+    replayUI.open=!replayUI.open;renderMatch();
+    $("matchBody").querySelector("[data-fall]")?.focus({preventScroll:true});
+  }else if(event.target.closest("[data-repeat-current]")){
+    $("seed").value=seedBase;startMarket(false);
+  }else if(event.target.closest("[data-new-market]")) startMarket(true);
+});
+$("matchBody").addEventListener("change",event=>{
+  const {id,value}=event.target;
+  if(id==="decision-order") replayUI.order=Number(value);
+  else if(id==="decision-size" && [0,25,50,75,100].includes(Number(value))) replayUI.percent=Number(value);
+  else return;
+  renderMatch();$(id)?.focus({preventScroll:true});
 });
 $("finishSession").onclick=()=>{if(confirm("Close both desks at the current prices and see your final scores?"))finishMatch();};
 $("saveBtn").onclick=v2Save;$("loadBtn").onclick=v2Load;$("exportBtn").onclick=v2Export;$("guideExport").onclick=v2Export;

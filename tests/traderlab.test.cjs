@@ -14,13 +14,13 @@ function terminal() {
   function element(id) {
     if(!fields.has(id)) fields.set(id,{value:values[id]||"",textContent:"",innerHTML:"",style:{},dataset:{},
       classList:{toggle(){},add(){},remove(){}},getBoundingClientRect(){return {width:0,height:0};},
-      addEventListener(){},setAttribute(){},querySelectorAll(){return [];}});
+      handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},setAttribute(){},focus(){},querySelector(){return null;},querySelectorAll(){return [];}});
     return fields.get(id);
   }
-  const context=vm.createContext({console,document:{getElementById:element,querySelectorAll(){return [];},addEventListener(){}},
+  const context=vm.createContext({console,crypto:{getRandomValues(a){a[0]=2026;return a;}},document:{getElementById:element,querySelectorAll(){return [];},addEventListener(){}},
     window:{addEventListener(){}},localStorage:{setItem:(k,v)=>saved.set(k,v),getItem:k=>saved.get(k)},confirm:()=>true,
     clearTimeout(){},setTimeout(){},clearInterval(){},setInterval(){return 1;}});
-  for(const name of ["terminal.js","competition.js"]) vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context,{filename:name});
+  for(const name of ["scenario.js","replay.js","terminal.js","competition.js"]) vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context,{filename:name});
   return {run:code=>vm.runInContext(code,context),element,saved};
 }
 test("a full market closes with finite P&L, distinct competitive books and immutable results",()=>{
@@ -34,6 +34,7 @@ test("a full market closes with finite P&L, distinct competitive books and immut
   assert.equal(run("s.match.agents.every(a=>a.buy.trades>0 && a.sell.fills>0)"),true);
   assert.notEqual(run("bookValue(s.match.agents[0].buy)"),run("bookValue(s.match.agents[1].buy)"));
   assert.equal(run("s.match.user.buy.history.at(-1)[0]"),1800);
+  assert.equal(run("const completed=s.decisionTape.buy;const full=replayLedger('buy',completed,worstFall(completed.marks));completed.marks.every((p,i)=>Math.abs(p[2]-full.points[i][2])<.000001)"),true);
   assert.match(element("matchBody").innerHTML,/For your next session/);
   assert.doesNotMatch(element("matchBody").innerHTML,/NaN|Infinity/);
   const snapshot=run("JSON.stringify(s)");
@@ -74,4 +75,91 @@ test("earlier v2 saves retain their trading history and are identified as unrank
   assert.match(element("matchBody").innerHTML,/predates the rivals/);
   run("reset();advance(10);showPage('match')");
   assert.match(element("matchBody").innerHTML,/Desk standings/);
+});
+
+test("new market changes the opening, first release and pair; repeating a seed restores the scenario",()=>{
+  const {run,element}=terminal();
+  const original=run("seedBase"), scenario=run("JSON.stringify(buildScenario(seedBase))");
+  const first=JSON.parse(scenario);
+  element("reset").onclick();
+  const next=JSON.parse(run("JSON.stringify(buildScenario(seedBase))"));
+  assert.notEqual(next.seed,original);
+  assert.notEqual(first.opening,next.opening);
+  assert.notEqual(first.events[0].headline,next.events[0].headline);
+  const names=s=>s.rivals.map(p=>p.name).sort();
+  assert.notDeepEqual(names(first),names(next));
+  assert.equal(new Set(next.events.map(e=>e.headline)).size,13);
+  assert.equal(new Set(next.events.map(e=>e.ticker)).size,6);
+  for(const name of names(next)) assert.ok(element("lineup").innerHTML.includes(name));
+  element("seed").value=original;element("repeatSeed").onclick();
+  assert.equal(run("JSON.stringify(buildScenario(seedBase))"),scenario);
+  run("const release=buildScenario(seedBase).events[0];advance(release.t-1)");
+  assert.equal(run("s.news.some(e=>e.headline===release.headline)"),false);
+  run("advance(1)");
+  assert.equal(run("s.news[0].headline"),first.events[0].headline);
+  assert.equal(run("stock('GOOGL').history.at(-1)===mid('GOOGL')"),true);
+  assert.equal(run("new Set(Array.from({length:48},(_,i)=>buildScenario(i+1).rivals.map(p=>p.style)).flat()).size"),6);
+});
+
+test("a pre-scenario competition save keeps the original rivals and news timetable",()=>{
+  const {run,saved}=terminal();run("advance(10);v2Save()");
+  const old=JSON.parse(saved.get("traderlab-v2"));
+  delete old.data.scenarioVersion;delete old.data.decisionTape;
+  saved.set("traderlab-v2",JSON.stringify(old));run("v2Load();advance(40)");
+  assert.equal(run("sessionRivals().map(p=>p.name).join('/')"),"Meridian/Harbour");
+  assert.equal(run("s.news[0].headline===NEWS[0].headline"),true);
+  run("finishMatch()");
+  assert.match(run("replayCard('buy')"),/predates decision recording/);
+});
+
+function recordedDrop() {
+  const sim=terminal();
+  sim.run(`stock("GOOGL").price=100;stock("GOOGL").history[0]=100;
+    function tickAt(price){
+      s.t++;stock("GOOGL").price=price;
+      for(const k of STOCKS) stock(k.id).history.push(mid(k.id));
+      for(const desk of ["buy","sell"]) observeBook(matchState().user[desk],desk==="buy"?s.buy:s.bank,desk,true);
+    }
+    buyTrade("buy","GOOGL",100,"broker",{price:100,fee:10});
+    bankTrade("sell","GOOGL",100,100,10,"client RFQ",0,true);
+    tickAt(110);tickAt(90);tickAt(120);
+    const tape=s.decisionTape.buy,fall=worstFall(tape.marks);`);
+  return sim;
+}
+test("drawdown replay explains holdings and reproduces the actual portfolio and dealer books",()=>{
+  const {run,element}=recordedDrop();
+  element("finishSession").onclick();
+  const before=run("JSON.stringify(s)");
+  assert.equal(run("fall.loss"),2000);
+  assert.equal(run("tape.marks[fall.from][0]"),1);
+  assert.equal(run("tape.marks[fall.to][0]"),2);
+  assert.equal(run("s.decisionTape.sell.fills[0].cost"),-10);
+  for(const desk of ["buy","sell"]){
+    assert.equal(run(`s.decisionTape.${desk}.marks.every((m,i)=>Math.abs(m[2]-replayLedger('${desk}',s.decisionTape.${desk},worstFall(s.decisionTape.${desk}.marks),0,100).points[i][2])<.000001)`),true);
+  }
+  assert.equal(run("const actual=replayLedger('buy',tape,fall); actual.at[fall.to].GOOGL.pnl-actual.at[fall.from].GOOGL.pnl"),-2000);
+  assert.equal(run("const trial=replayLedger('buy',tape,fall,0,50); trial.worst"),1000);
+  assert.equal(run("trial.closing"),995);
+  assert.equal(run("actual.closing"),1990);
+  const click=selector=>({target:{closest:s=>s===selector?{}:null}});
+  element("matchBody").handlers.click(click("[data-fall]"));
+  assert.match(element("matchBody").innerHTML,/Positions behind the fall/);
+  element("matchBody").handlers.change({target:{id:"decision-size",value:"25"}});
+  assert.match(element("matchBody").innerHTML,/25 shares/);
+  assert.match(element("matchBody").innerHTML,/Closing P&L fell/);
+  assert.equal(run("JSON.stringify(s)"),before);
+  run("showPage('analytics')");
+  element("sellScore").handlers.click(click("[data-review-fall]"));
+  assert.match(element("matchBody").innerHTML,/commission earned/);
+  assert.match(element("matchBody").innerHTML,/Positions behind the fall/);
+});
+
+test("smaller prior buys constrain later exits, and no-trade sessions give an honest empty replay",()=>{
+  const {run,element}=recordedDrop();
+  run("buyTrade('sell','GOOGL',80,'broker',{price:120,fee:8});finishMatch()");
+  const result=run("replayLedger('buy',tape,worstFall(tape.marks),0,25)");
+  assert.equal(result.clipped,1);
+  assert.equal(result.closing,495);
+  element("reset").onclick();element("finishSession").onclick();
+  assert.match(element("matchBody").innerHTML,/no peak-to-trough loss/);
 });
