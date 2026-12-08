@@ -209,10 +209,34 @@
   .scene-visual::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,var(--ink) 0%,transparent 60%); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .zoom-scene::after { height:60svh; }
-  .method-image img { transform:translateY(var(--method-travel,0%)) scale(var(--split-scale,1.18)); }
+  .zoom-scene::after { height:105svh; }
+  .method-image img { transform-origin:50% 48%; transform:translateY(var(--method-travel,0%)) scale(var(--split-scale,1)); }
   .replay-track i {
     transform-origin: left;
     transform: scaleX(var(--replay-fill, 0));
   }
+}
+
+.metric-accessible { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.metric [data-total] { font-variant-numeric:tabular-nums; }
+.inactive-replay td { color:#9ba49e; }
+@property --ring-angle { syntax:"<angle>"; inherits:false; initial-value:1turn; }
+@keyframes draw-allocation { from { --ring-angle:0turn; } to { --ring-angle:1turn; } }
+@media (prefers-reduced-motion:no-preference) {
+  .ring::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent 0 var(--ring-angle),var(--border) var(--ring-angle) 1turn); animation:draw-allocation 950ms ease-out both; }
+  .ring::before { z-index:1; }
+  .ring div { z-index:2; }
+}
+.bot-download { display:grid; grid-template-columns:1fr 1fr; gap:32px; padding:clamp(24px,4vw,56px); }
+.bot-download p,.download-guide ol { color:var(--muted); line-height:1.65; }
+.download-guide { border-left:1px solid var(--border); padding-left:32px; }
+.download-guide ol { padding-left:1.3em; }.download-guide li { margin:10px 0; }
+.bot-start { display:inline-flex; align-items:center; gap:20px; padding:13px 20px; margin:16px 0 8px; color:#111512; background:var(--lime); border-radius:6px; font-weight:650; }
+.bot-start:hover { background:#d6f99c; }
+.download-action small { display:block; color:var(--muted); }
+.shell footer { flex-wrap:wrap; gap:12px; align-items:center; }
+@media (max-width:700px) {
+  .bot-download { grid-template-columns:1fr; }
+  .download-guide { border:0; border-top:1px solid var(--border); padding:24px 0 0; }
+  .sidebar nav { flex-wrap:wrap; }
 }

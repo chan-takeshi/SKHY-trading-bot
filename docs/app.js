@@ -22,12 +22,14 @@ const watchlist = {
   "Single stocks": "SKHY AAPL AXP BA CAT CSCO CVX DIS GE GS HD IBM INTC JNJ JPM KO MCD MMM MRK MSFT NKE PFE PG RTX TRV UNH V VZ WMT XOM"
 };
 const pages = {
+  start: ["Get the bot", "Ready to start?", "Download the Python bot and run the Signal Desk strategy in your own Alpaca paper account."],
   overview: ["Overview", "Strategy overview", "Performance and allocation for the daily paper-trading system."],
   backtests: ["Backtests", "Backtest results", "Compare two historical replays of the same trading rules."],
   strategy: ["Strategy", "Strategy rules", "How the bot ranks candidates, sizes entries and exits positions."],
   watchlist: ["Watchlist", "Symbol watchlist", "Explore the 60 symbols configured for the daily ranking pass."]
 };
 const icons = {
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>',
   chart: '<path d="M3 4v16h18M6 15l4-5 4 3 6-8"/>',
   sliders: '<path d="M3 7h5m6 0h7M3 17h9m6 0h3"/><circle cx="11" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
@@ -67,8 +69,41 @@ function metrics() {
     ["Max drawdown", run.drawdown, "Largest peak-to-trough drop", "fall"],
     ["Final equity", run.equity, "From $50,000 starting capital", "wallet"]
   ].map(([label, value, detail, glyph]) => '<article class="metric"><div class="metric-top"><span>' +
-    label + '</span><span class="glyph"><i>' + icon(glyph) + '</i></span></div><strong>' +
-    value + '</strong><small>' + detail + '</small></article>').join("") + '</div>';
+    label + '</span><span class="glyph"><i>' + icon(glyph) + '</i></span></div><strong><span class="metric-accessible">' +
+    value + '</span><span aria-hidden="true" data-total="' + value + '">' + value + '</span></strong><small>' + detail + '</small></article>').join("") + '</div>';
+}
+
+let metricFrame = 0;
+function animateMetrics(sequential) {
+  if (reduceMotion.matches) return;
+  const entries = Array.from(main.querySelectorAll("[data-total]"), node => {
+    const label = node.dataset.total;
+    const dollars = label.startsWith("$");
+    const value = Number(label.replace(/[^\d.]/g, ""));
+    const format = new Intl.NumberFormat("en-US", {minimumFractionDigits: dollars ? 0 : 1, maximumFractionDigits: dollars ? 0 : 1});
+    return {node, label, value, format, dollars};
+  });
+  const duration = sequential ? 550 : 900;
+  const start = performance.now();
+  function draw(now) {
+    entries.forEach(({node, label, value, format, dollars}, index) => {
+      const delay = sequential ? index * duration : 0;
+      const t = Math.max(0, Math.min(1, (now - start - delay) / duration));
+      const amount = format.format(value * (1 - (1 - t) ** 2));
+      node.textContent = t === 1 || reduceMotion.matches ? label : dollars ? "$" + amount : (t ? label[0] : "") + amount + "%";
+    });
+    if (!reduceMotion.matches && now - start < duration * (sequential ? entries.length : 1)) {
+      metricFrame = requestAnimationFrame(draw);
+    }
+  }
+  draw(start);
+}
+
+function startPage() {
+  return '<section class="bot-download card"><div class="download-action"><h2>Paper-trading bot</h2><p>Includes the strategy, default settings and setup guide.</p>' +
+    '<a class="bot-start" href="downloads/signal-desk-bot.zip" download="signal-desk-bot.zip">Get started <span aria-hidden="true">↓</span></a><small>Python source · ZIP download</small></div>' +
+    '<div class="download-guide"><h2>Your first run</h2><ol><li>Unzip the folder and open <code>README.md</code>.</li>' +
+    '<li>Install the dependencies with Python 3.11 or newer.</li><li>Add your Alpaca paper keys locally and follow the usage guide.</li></ol></div></section>';
 }
 function overview() {
   return '<div class="overview-lead"><article class="hero"><div class="hero-art"><img src="relief.webp" alt="" width="1536" height="1024"></div><div class="hero-copy">' +
@@ -127,7 +162,7 @@ function backtests() {
     '<div class="seg" aria-label="Trade memory"><button data-memory="on" aria-pressed="'+(memory==="on")+'">Memory on</button><button data-memory="off" aria-pressed="'+(memory==="off")+'">Memory off</button></div></div>' +
     metrics() + '<div class="stack"><section class="card"><h2>Replay comparison</h2><p class="sub">50% SPY target · $50,000 initial capital · 0.05% slippage per fill</p>' +
     '<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Annualized return</th><th scope="col">Max drawdown</th><th scope="col">Final equity</th></tr></thead><tbody>' +
-    Object.entries(replays).map(([mode,r])=>'<tr class="'+(mode===memory?"highlight":"")+'"><td>Memory '+mode+'</td><td>+'+r.annual+'</td><td>'+r.drawdown+'</td><td>'+r.equity+'</td></tr>').join("") +
+    Object.entries(replays).map(([mode,r])=>'<tr class="'+(mode===memory?"highlight":"inactive-replay")+'"><td>Memory '+mode+'</td><td>+'+r.annual+'</td><td>'+r.drawdown+'</td><td>'+r.equity+'</td></tr>').join("") +
     '</tbody></table></div></section><section class="card"><h2>Reading the results</h2>' +
     '<p class="note">Trade memory raised annualized return by 0.7 percentage points in this replay. The project describes that difference as within the noise of a single test period. The ETF universe was selected with hindsight, and actual fills, dividends and taxes can change outcomes.</p>' +
     '<p class="note">The <a class="inline-link" href="#overview">allocation study</a> covers 2016–2026. Its 50% SPY result comes from a different test window.</p>' +
@@ -200,12 +235,12 @@ function drawLandingMotion() {
   const fillDistance = (innerHeight + equityBox.height) / 2;
   const fill = Math.min(1, Math.max(0, (innerHeight - equityBox.top) / Math.max(1, fillDistance)));
   replayFigure.style.setProperty("--replay-fill", fill.toFixed(4));
-  stage.style.setProperty("--terrain-scale", (1 + progress * (innerWidth < 760 ? .68 : 1.05)).toFixed(4));
+  stage.style.setProperty("--terrain-scale", (1 + progress * (innerWidth < 760 ? .85 : 1.25)).toFixed(4));
   stage.style.setProperty("--track-offset", (progress * 65).toFixed(1) + "%");
   const splitBox = allocationImage.getBoundingClientRect();
   const reveal = Math.min(1, Math.max(0, (innerHeight - splitBox.top) / (innerHeight + splitBox.height)));
-  allocationImage.style.setProperty("--method-travel", ((.5 - reveal) * 12).toFixed(2) + "%");
-  allocationImage.style.setProperty("--split-scale", (1.18 + .10 * Math.sin(Math.PI * reveal)).toFixed(4));
+  allocationImage.style.setProperty("--method-travel", (-5 * reveal).toFixed(2) + "%");
+  allocationImage.style.setProperty("--split-scale", (1 + .58 * reveal).toFixed(4));
 }
 function queueLandingMotion() {
   if (!landing.hidden && !reduceMotion.matches && !frame) frame = requestAnimationFrame(drawLandingMotion);
@@ -225,7 +260,8 @@ function showReplayBars() {
     (numericEquity(run) / largest * 100) + '%"></i></div></div>'
   ).join("");
 }
-function render() {
+function render(entering = true) {
+  cancelAnimationFrame(metricFrame);
   observer?.disconnect();
   instrumentNews.stop();
   const [hash, rawSymbol] = location.hash.slice(1).split("/");
@@ -269,7 +305,8 @@ function render() {
     instrumentNews.load(symbol);
     return;
   }
-  main.innerHTML=header(route)+({overview,backtests,strategy,watchlist:watch}[route])();
+  main.innerHTML=header(route)+({overview,backtests,strategy,watchlist:watch,start:startPage}[route])();
+  if (entering && (route === "overview" || route === "backtests")) animateMetrics(route === "backtests");
   if(route==="overview"){
     drawStudy();
     observer=new ResizeObserver(drawStudy);
@@ -285,7 +322,7 @@ main.addEventListener("click",event=>{
   if(ticker){returnTicker=ticker.dataset.ticker;returnScroll=window.scrollY;}
   const button=event.target.closest("[data-memory],[data-measure],[data-point]");
   if (!button) return;
-  if(button.dataset.memory){memory=button.dataset.memory;render();main.querySelector('[data-memory="'+memory+'"]').focus({preventScroll:true});}
+  if(button.dataset.memory){memory=button.dataset.memory;render(false);main.querySelector('[data-memory="'+memory+'"]').focus({preventScroll:true});}
   if(button.dataset.measure){measure=button.dataset.measure;drawStudy();}
   if(button.dataset.point!==undefined){
     allocation=Number(button.dataset.point);

@@ -100,6 +100,7 @@ export default {async fetch(req,env){
   let name=url.pathname;if(name==="/traderlab") name+="/";if(name.endsWith("/")) name+="index.html";
   if(!Object.hasOwn(assets,name)) return new Response("Page not found",{status:404});
   const [type,content]=assets[name];
-  const body=req.method==="HEAD"?null:type==="image/webp"?Uint8Array.from(atob(content),c=>c.charCodeAt(0)):content;
+  const binary=type==="image/webp"||type==="application/zip";
+  const body=req.method==="HEAD"?null:binary?Uint8Array.from(atob(content),c=>c.charCodeAt(0)):content;
   return new Response(body,{headers:{"Content-Type":type+(type.startsWith("text/")?"; charset=utf-8":""),"Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}});
 }};
