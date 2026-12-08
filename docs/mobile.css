@@ -1,6 +1,6 @@
 .phone-menu-toggle, .phone-menu-report, #phone-deskbar { display: none; }
 
-@media (max-width: 540px) {
+@media (max-width: 760px) {
   .phone-menu-ready .mast-inner {
     display: grid;
     grid-template-columns: minmax(0,1fr) auto;

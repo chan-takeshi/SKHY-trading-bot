@@ -9,8 +9,8 @@ const study = [
   { weight: 100, annual: 15.2, drawdown: -34 }
 ];
 const replays = {
-  on: { annual: "13.6%", drawdown: "-26.6%", equity: "$156,999" },
-  off: { annual: "12.9%", drawdown: "-27.8%", equity: "$148,697" }
+  on: { annual: "13.6%", drawdown: "−26.6%", equity: "$156,999" },
+  off: { annual: "12.9%", drawdown: "−27.8%", equity: "$148,697" }
 };
 const watchlist = {
   "US indices": "SPY QQQ IWM DIA MDY",
@@ -54,11 +54,11 @@ let memory = "on";
 let measure = "annual";
 let allocation = 2;
 let observer;
-const pct = n => (n < 0 ? "-" : "") + Math.abs(n) + "%";
+const pct = n => (n < 0 ? "−" : "") + Math.abs(n) + "%";
 
 function header(route) {
   const period = route === "overview" || route === "backtests"
-    ? '<span class="period"><i data-icon>' + icon("calendar") + '</i>Nov 2017 - Nov 2026</span>' : "";
+    ? '<span class="period"><i data-icon>' + icon("calendar") + '</i>Nov 2017 – Nov 2026</span>' : "";
   return '<section class="page-head"><div><h1>' + pages[route][1] + '</h1><p class="head-sub">' +
     pages[route][2] + '</p></div>' + period + '</section>';
 }
@@ -103,17 +103,17 @@ function setupGuide() {
   return `<section class="card setup-guide" aria-labelledby="setup-title"><h2 id="setup-title">Set up your first paper run</h2>
     <p>Extract the ZIP and open a terminal in the folder containing <code>bot.py</code> and <code>config.toml</code>. The included README also has a Getting started section and a Usage reference.</p>
     <h3>1. Install the dependencies</h3><p>Choose your operating system. Run each line from the bot folder with Python 3.11 or newer installed.</p>
-    <details open><summary>Windows � PowerShell</summary><pre><code>py -3 -m venv .venv
+    <details open><summary>Windows · PowerShell</summary><pre><code>py -3 -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
 .\\.venv\\Scripts\\python.exe bot.py --dry-run</code></pre></details>
-    <details><summary>macOS or Linux � Terminal</summary><pre><code>python3 -m venv .venv
+    <details><summary>macOS or Linux · Terminal</summary><pre><code>python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python bot.py --dry-run</code></pre></details>
-    <h3>2. Read the dry run</h3><p>The last command above checks the latest daily bars and prints the bot's decisions. You can try it before adding keys. A day with no qualifying entry is a valid result. If prices fail to load, check the connection and the symbols listed in the log.</p>
+    <h3>2. Read the dry run</h3><p>The last command above checks the latest daily bars and prints the bot’s decisions. You can try it before adding keys. A day with no qualifying entry is a valid result. If prices fail to load, check the connection and the symbols listed in the log.</p>
     <h3>3. Connect your paper account</h3><p>Get your paper API key and secret from your <a class="inline-link" href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">Alpaca dashboard</a>. Create a local file named <code>.env</code> beside <code>bot.py</code> and replace these placeholders on your computer.</p>
     <pre><code>ALPACA_API_KEY=your-paper-key
 ALPACA_SECRET_KEY=your-paper-secret</code></pre>
-    <p>Repeat the dry run. When you want to submit eligible paper orders, run the same command with <code>--dry-run</code> removed. Check the terminal output and your paper account's Orders tab. The default daily mode completes one pass and exits.</p></section>`;
+    <p>Repeat the dry run. When you want to submit eligible paper orders, run the same command with <code>--dry-run</code> removed. Check the terminal output and your paper account’s Orders tab. The default daily mode completes one pass and exits.</p></section>`;
 }
 function dailyWorkflow() {
   return `<section class="card daily-workflow"><h2>How the bot makes a decision</h2><p class="sub">The default configuration uses daily closing prices. The shorter bars on the watchlist are for exploring price action.</p>
@@ -125,7 +125,7 @@ function dailyWorkflow() {
 }
 function startPage() {
   return '<section class="bot-download card"><div class="download-action"><h2>Paper-trading bot</h2><p>Includes the strategy, default settings and setup guide.</p>' +
-    '<a class="bot-start" href="downloads/signal-desk-bot.zip" download="signal-desk-bot.zip">Get started <span aria-hidden="true"></span></a><small>Python source � ZIP download</small></div>' +
+    '<a class="bot-start" href="downloads/signal-desk-bot.zip" download="signal-desk-bot.zip">Get started <span aria-hidden="true">↓</span></a><small>Python source · ZIP download</small></div>' +
     '<div class="download-guide"><h2>Your first run</h2><ol><li>Unzip the folder and open <code>README.md</code>.</li>' +
     '<li>Install the dependencies with Python 3.11 or newer.</li><li>Try a dry run, then connect your paper account using the guide below.</li></ol></div></section>' + setupGuide();
 }
@@ -135,7 +135,7 @@ function overview() {
     '<p>A long-term SPY holding paired with systematic dip entries in the strongest half of the watchlist.</p>' +
     '<div class="tags"><span>50% SPY target</span><span>Memory ' + memory + '</span><a class="profile-shortcut" href="#watchlist/SPY">SPY profile</a></div></div></article>' +
     metrics() + '</div><div class="overview-grid"><section class="card"><div class="card-head"><div><h2>Allocation study</h2>' +
-    '<p class="sub">2016-2026 backtest by SPY weight</p></div><div class="seg" aria-label="Chart metric">' +
+    '<p class="sub">2016–2026 backtest by SPY weight</p></div><div class="seg" aria-label="Chart metric">' +
     '<button data-measure="annual">Return</button><button data-measure="drawdown">Drawdown</button></div></div>' +
     '<div class="study-reading" aria-live="polite"><b id="reading"></b><span id="reading-label"></span></div>' +
     '<svg class="plot" role="group" aria-label="Historical results by SPY allocation" id="plot"></svg>' +
@@ -173,7 +173,7 @@ function drawStudy() {
     ticks.map(t=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#353a31" stroke-dasharray="3 5"/><text x="'+(x0-8)+'" y="'+(y(t)+4)+'" text-anchor="end">'+pct(t)+'</text>').join("") +
     '<path d="'+path+' L'+x1+' '+y1+' L'+x0+' '+y1+' Z" fill="url(#shade)"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round"/>' +
     '<line x1="'+x(allocation)+'" x2="'+x(allocation)+'" y1="'+y0+'" y2="'+y1+'" stroke="'+color+'" opacity=".55" stroke-dasharray="3 4"/>' +
-    study.map((v,i)=>'<g class="hit" role="button" tabindex="0" data-point="'+i+'" aria-label="'+v.weight+'% SPY, '+pct(v[measure])+'" aria-pressed="'+(i===allocation)+'"><title>'+v.weight+'% SPY � '+pct(v[measure])+'</title>' +
+    study.map((v,i)=>'<g class="hit" role="button" tabindex="0" data-point="'+i+'" aria-label="'+v.weight+'% SPY, '+pct(v[measure])+'" aria-pressed="'+(i===allocation)+'"><title>'+v.weight+'% SPY · '+pct(v[measure])+'</title>' +
       '<rect x="'+(x(i)-Math.min(23,(x1-x0)/9))+'" width="'+Math.min(46,(x1-x0)/4.5)+'" y="0" height="'+h+'" fill="transparent"/>' +
       (i===allocation ? '<circle cx="'+x(i)+'" cy="'+y(v[measure])+'" r="10" fill="'+color+'" opacity=".15"/>' : "") +
       '<circle class="outer-dot" cx="'+x(i)+'" cy="'+y(v[measure])+'" r="'+(i===allocation?4.8:3.2)+'" fill="'+(i===allocation?color:"#1c2519")+'" stroke="'+color+'" stroke-width="1.6"/>' +
@@ -184,12 +184,12 @@ function drawStudy() {
 function backtests() {
   return '<div class="card card-head" style="margin-bottom:14px"><div><h2>Trade memory</h2><p class="sub">Switch the filter used in the historical replay.</p></div>' +
     '<div class="seg" aria-label="Trade memory"><button data-memory="on" aria-pressed="'+(memory==="on")+'">Memory on</button><button data-memory="off" aria-pressed="'+(memory==="off")+'">Memory off</button></div></div>' +
-    metrics() + '<div class="stack"><section class="card"><h2>Replay comparison</h2><p class="sub">50% SPY target � $50,000 initial capital � 0.05% slippage per fill</p>' +
+    metrics() + '<div class="stack"><section class="card"><h2>Replay comparison</h2><p class="sub">50% SPY target · $50,000 initial capital · 0.05% slippage per fill</p>' +
     '<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Annualized return</th><th scope="col">Max drawdown</th><th scope="col">Final equity</th></tr></thead><tbody>' +
     Object.entries(replays).map(([mode,r])=>'<tr class="'+(mode===memory?"highlight":"inactive-replay")+'"><td>Memory '+mode+'</td><td>+'+r.annual+'</td><td>'+r.drawdown+'</td><td>'+r.equity+'</td></tr>').join("") +
     '</tbody></table></div></section><section class="card"><h2>Reading the results</h2>' +
     '<p class="note">Trade memory raised annualized return by 0.7 percentage points in this replay. The project describes that difference as within the noise of a single test period. The ETF universe was selected with hindsight, and actual fills, dividends and taxes can change outcomes.</p>' +
-    '<p class="note">The <a class="inline-link" href="#overview">allocation study</a> covers 2016-2026. Its 50% SPY result comes from a different test window.</p>' +
+    '<p class="note">The <a class="inline-link" href="#overview">allocation study</a> covers 2016–2026. Its 50% SPY result comes from a different test window.</p>' +
     '<p class="note"><a class="inline-link" href="'+repository+'#backtest-results" target="_blank" rel="noopener">View the published backtest figures</a></p></section></div>';
 }
 const rules = [
@@ -227,7 +227,7 @@ function instrumentView(symbol) {
   const p = instrumentProfiles[symbol];
   const newsUrl = "https://finance.yahoo.com/quote/" + symbol + "/news/";
   return '<a class="back-link" href="#watchlist">Back to watchlist</a><section class="profile-intro"><div class="symbol-id">'+symbol+'</div><div><p class="eyebrow">'+p.kind+'</p><h1>'+p.name+'</h1><p class="head-sub">'+p.focus+'</p></div></section>'+
-    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>Why it's on the watchlist</h3><p>'+p.role+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
+    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>Why it’s on the watchlist</h3><p>'+p.role+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
     '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div><section class="card instrument-history" id="instrument-chart" aria-label="Historical market chart"></section>';
 }
 const landing = document.getElementById("landing");
@@ -238,7 +238,7 @@ window.addEventListener("message",event=>{
 });
 const homeMain = document.getElementById("home-main");
 const skipLink = document.querySelector(".skip");
-const homeRoutes = new Set(["", "home", "method", "replays", "charts"]);
+const homeRoutes = new Set(["", "home", "method", "replays", "charts", "plan", "faq", "tour"]);
 const scene = document.querySelector(".zoom-scene");
 const mast = document.querySelector(".site-mast");
 const stage = document.querySelector(".scene-stage");
@@ -302,18 +302,19 @@ function render(entering = true) {
   landing.hidden = !isHome;
   document.querySelector(".sidebar").hidden = isHome || isLab;
   document.querySelector(".shell").hidden = isHome || isLab;
+  guidedPath.route(isHome ? base : null);
   if(isLab){
     if(!labFrame.hasAttribute("src") && !labFrame.hasAttribute("srcdoc")){
       const bundled=document.getElementById("lab-document");
       if(bundled) labFrame.srcdoc=bundled.content.textContent;
       else labFrame.src=labFrame.dataset.src;
     }
-    document.title="TraderLab � Signal Desk";
+    document.title="TraderLab · Signal Desk";
     return;
   }
   skipLink.href = isHome ? "#home-main" : "#main-content";
   if (isHome) {
-    document.title = "Signal Desk | SPY strategy research";
+    document.title = base==="plan" ? "Your practice plan · Signal Desk" : "Signal Desk | SPY strategy research";
     showReplayBars();
     queueLandingMotion();
     return;
@@ -321,7 +322,7 @@ function render(entering = true) {
   const route=Object.hasOwn(pages,base)?base:"overview";
   const candidate = (rawSymbol || "").toUpperCase();
   const symbol = route==="watchlist" && Object.hasOwn(instrumentProfiles,candidate) ? candidate : "";
-  document.title=(symbol || pages[route][0])+" � Signal Desk";
+  document.title=(symbol || pages[route][0])+" · Signal Desk";
   document.getElementById("crumb").textContent=symbol ? "Watchlist / "+symbol : pages[route][0];
   document.querySelectorAll("[data-route]").forEach(a=>{
     if(a.dataset.route===route) a.setAttribute("aria-current","page");
@@ -374,7 +375,7 @@ window.addEventListener("hashchange",()=>{
   if(!labHost.hidden){labFrame.focus();window.scrollTo(0,0);return;}
   if (!landing.hidden) {
     const section = document.getElementById(location.hash.slice(1));
-    if (section && section.matches(".method-section,.results-section,.market-section")) {
+    if (section && section.matches(".method-section,.results-section,.market-section,.desk-faq,.desk-tour")) {
       section.focus({preventScroll:true});
       section.scrollIntoView();
     } else {

@@ -5,7 +5,7 @@ function installPhoneMenu() {
   const menu = document.getElementById("site-navigation");
   const mast = button?.closest?.(".site-mast");
   if (!menu || !mast || !window.matchMedia) return;
-  const phone = window.matchMedia("(max-width: 540px)");
+  const phone = window.matchMedia("(max-width: 760px)");
 
   function setOpen(open) {
     button.setAttribute("aria-expanded", String(open));
