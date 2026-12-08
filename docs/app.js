@@ -99,11 +99,35 @@ function animateMetrics(sequential) {
   draw(start);
 }
 
+function setupGuide() {
+  return `<section class="card setup-guide" aria-labelledby="setup-title"><h2 id="setup-title">Set up your first paper run</h2>
+    <p>Extract the ZIP and open a terminal in the folder containing <code>bot.py</code> and <code>config.toml</code>. The included README also has a Getting started section and a Usage reference.</p>
+    <h3>1. Install the dependencies</h3><p>Choose your operating system. Run each line from the bot folder with Python 3.11 or newer installed.</p>
+    <details open><summary>Windows · PowerShell</summary><pre><code>py -3 -m venv .venv
+.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
+.\\.venv\\Scripts\\python.exe bot.py --dry-run</code></pre></details>
+    <details><summary>macOS or Linux · Terminal</summary><pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python bot.py --dry-run</code></pre></details>
+    <h3>2. Read the dry run</h3><p>The last command above checks the latest daily bars and prints the bot’s decisions. You can try it before adding keys. A day with no qualifying entry is a valid result. If prices fail to load, check the connection and the symbols listed in the log.</p>
+    <h3>3. Connect your paper account</h3><p>Get your paper API key and secret from your <a class="inline-link" href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">Alpaca dashboard</a>. Create a local file named <code>.env</code> beside <code>bot.py</code> and replace these placeholders on your computer.</p>
+    <pre><code>ALPACA_API_KEY=your-paper-key
+ALPACA_SECRET_KEY=your-paper-secret</code></pre>
+    <p>Repeat the dry run. When you want to submit eligible paper orders, run the same command with <code>--dry-run</code> removed. Check the terminal output and your paper account’s Orders tab. The default daily mode completes one pass and exits.</p></section>`;
+}
+function dailyWorkflow() {
+  return `<section class="card daily-workflow"><h2>How the bot makes a decision</h2><p class="sub">The default configuration uses daily closing prices. The shorter bars on the watchlist are for exploring price action.</p>
+    <div class="workflow-columns"><div><h3>Keep a core holding</h3><p>SPY targets half the account. The bot rebalances the core when its weight drifts more than five percentage points. The other half funds active positions.</p></div>
+    <div><h3>Rank, then wait for a dip</h3><p>The bot ranks eligible symbols by their 252-day return. Among the strongest half, it looks for a close back above the lower Bollinger Band after a dip below it, while price is above its 200-day average.</p></div>
+    <div><h3>Size the trade and plan the exit</h3><p>A more volatile stock gets fewer shares for the same risk budget. The bot caps position size and available cash, sets a protective stop three average true ranges below entry, and checks for a weakening trend each day.</p></div></div>
+    <details><summary>What does trade memory change?</summary><p>The local ledger records trade outcomes. With memory enabled, a recent loss can trigger a cooldown or repeated losses can block another entry in the same setup. Exits still run.</p></details>
+    <div class="workflow-links"><a class="inline-link" href="#strategy">Read the exact rules</a><a class="inline-link" href="#backtests">Compare the historical replays</a><a class="inline-link" href="#start">Set up the bot</a></div></section>`;
+}
 function startPage() {
   return '<section class="bot-download card"><div class="download-action"><h2>Paper-trading bot</h2><p>Includes the strategy, default settings and setup guide.</p>' +
     '<a class="bot-start" href="downloads/signal-desk-bot.zip" download="signal-desk-bot.zip">Get started <span aria-hidden="true">↓</span></a><small>Python source · ZIP download</small></div>' +
     '<div class="download-guide"><h2>Your first run</h2><ol><li>Unzip the folder and open <code>README.md</code>.</li>' +
-    '<li>Install the dependencies with Python 3.11 or newer.</li><li>Add your Alpaca paper keys locally and follow the usage guide.</li></ol></div></section>';
+    '<li>Install the dependencies with Python 3.11 or newer.</li><li>Try a dry run, then connect your paper account using the guide below.</li></ol></div></section>' + setupGuide();
 }
 function overview() {
   return '<div class="overview-lead"><article class="hero"><div class="hero-art"><img src="relief.webp" alt="" width="1536" height="1024"></div><div class="hero-copy">' +
@@ -118,7 +142,7 @@ function overview() {
     '<p class="chart-foot">SPY share of portfolio</p></section><section class="card"><h2>Capital allocation</h2>' +
     '<p class="sub" id="mix-caption"></p><div class="ring-row"><div class="ring" id="ring"><div><b id="ring-label"></b><small>SPY core</small></div></div></div>' +
     '<div class="legend-row"><span>SPY core</span><b id="core-weight"></b></div><div class="legend-row"><span>Active strategy</span><b id="active-weight"></b></div>' +
-    '</section></div>';
+    '</section></div>' + dailyWorkflow();
 }
 
 function drawStudy() {
@@ -203,8 +227,8 @@ function instrumentView(symbol) {
   const p = instrumentProfiles[symbol];
   const newsUrl = "https://finance.yahoo.com/quote/" + symbol + "/news/";
   return '<a class="back-link" href="#watchlist">Back to watchlist</a><section class="profile-intro"><div class="symbol-id">'+symbol+'</div><div><p class="eyebrow">'+p.kind+'</p><h1>'+p.name+'</h1><p class="head-sub">'+p.focus+'</p></div></section>'+
-    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
-    '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div>';
+    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>Why it’s on the watchlist</h3><p>'+p.role+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
+    '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div><section class="card instrument-history" id="instrument-chart" aria-label="Historical market chart"></section>';
 }
 const landing = document.getElementById("landing");
 const labHost = document.getElementById("lab-host");
@@ -260,7 +284,10 @@ function showReplayBars() {
     (numericEquity(run) / largest * 100) + '%"></i></div></div>'
   ).join("");
 }
+let releaseInstrumentChart;
 function render(entering = true) {
+  releaseInstrumentChart?.();
+  releaseInstrumentChart = undefined;
   cancelAnimationFrame(metricFrame);
   observer?.disconnect();
   instrumentNews.stop();
@@ -302,6 +329,7 @@ function render(entering = true) {
   if(symbol){
     main.innerHTML=instrumentView(symbol);
     document.getElementById("news-refresh").onclick=()=>instrumentNews.load(symbol,true);
+    releaseInstrumentChart = instrumentChart.mount(document.getElementById("instrument-chart"),symbol);
     instrumentNews.load(symbol);
     return;
   }

@@ -15,7 +15,8 @@ const instrumentProfiles = {
       "publisher": "S&P Dow Jones Indices",
       "context": "Fund or market coverage",
       "published": "2026-12-04"
-    }
+    },
+    "role": "The configuration gives SPY a separate job: hold half the account in broad US equities. Its core position is topped up or trimmed when its weight drifts more than five percentage points from target."
   },
   "QQQ": {
     "name": "Invesco QQQ ETF",
@@ -30,7 +31,8 @@ const instrumentProfiles = {
       "publisher": "Invesco",
       "context": "Fund or market coverage",
       "published": "2026-11-19"
-    }
+    },
+    "role": "Alongside SPY, QQQ lets the ranking pick out strength concentrated in large Nasdaq-listed companies."
   },
   "IWM": {
     "name": "iShares Russell 2000 ETF",
@@ -45,7 +47,8 @@ const instrumentProfiles = {
       "publisher": "PR Newswire",
       "context": "Fund or market coverage",
       "published": "2026-11-19"
-    }
+    },
+    "role": "IWM gives smaller US companies a place in the ranking, where their returns can diverge from the large-cap core."
   },
   "DIA": {
     "name": "SPDR Dow Jones Industrial Average ETF",
@@ -59,7 +62,8 @@ const instrumentProfiles = {
       "url": "https://www.etftrends.com/equity-etf-content-hub/sp-500-dow-nasdaq-real-returns-since-2000-peak-october-2026/",
       "publisher": "ETF Trends",
       "context": "Fund or market coverage"
-    }
+    },
+    "role": "DIA adds a price-weighted basket of established US companies to compare with SPY’s market-cap weighting."
   },
   "MDY": {
     "name": "SPDR S&P MidCap 400 ETF",
@@ -74,7 +78,8 @@ const instrumentProfiles = {
       "publisher": "S&P Dow Jones Indices",
       "context": "Fund or market coverage",
       "published": "2026-12-04"
-    }
+    },
+    "role": "MDY fills the gap between the large companies in SPY and the smaller companies in IWM."
   },
   "XLK": {
     "name": "Technology Select Sector SPDR ETF",
@@ -89,7 +94,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Sector company",
       "published": "2026-12-07"
-    }
+    },
+    "role": "XLK lets a technology-sector rebound qualify without the ranking depending on a single company."
   },
   "XLF": {
     "name": "Financial Select Sector SPDR ETF",
@@ -103,7 +109,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/354060-j-p-morgan-releases-2027-alternative-investments-outlook-highlighting-selectivity-and-expertise-as-private-and-public-markets-converge/",
       "publisher": "PR Newswire",
       "context": "Sector company"
-    }
+    },
+    "role": "XLF gives banks and other financial firms a collective return to compare with the broader US market."
   },
   "XLE": {
     "name": "Energy Select Sector SPDR ETF",
@@ -118,7 +125,8 @@ const instrumentProfiles = {
       "publisher": "Chevron",
       "context": "Sector company",
       "published": "2026-12-02"
-    }
+    },
+    "role": "XLE captures energy producers as a sector, complementing the oil-futures exposure in USO."
   },
   "XLV": {
     "name": "Health Care Select Sector SPDR ETF",
@@ -133,7 +141,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Sector company",
       "published": "2026-12-03"
-    }
+    },
+    "role": "XLV adds diversified healthcare exposure alongside individual drugmakers and insurers."
   },
   "XLI": {
     "name": "Industrial Select Sector SPDR ETF",
@@ -148,7 +157,8 @@ const instrumentProfiles = {
       "publisher": "GlobeNewswire",
       "context": "Sector company",
       "published": "2026-11-25"
-    }
+    },
+    "role": "XLI lets the strategy compare broad industrial strength with individual manufacturers such as Caterpillar."
   },
   "XLY": {
     "name": "Consumer Discretionary Select Sector SPDR ETF",
@@ -162,7 +172,8 @@ const instrumentProfiles = {
       "url": "https://www.pymnts.com/news/retail/2026/home-depot-expands-ai-planning-tool-to-lock-in-pro-loyalty/",
       "publisher": "PYMNTS",
       "context": "Sector company"
-    }
+    },
+    "role": "XLY captures businesses tied to discretionary spending, giving the ranking a counterpart to consumer staples."
   },
   "XLP": {
     "name": "Consumer Staples Select Sector SPDR ETF",
@@ -177,7 +188,8 @@ const instrumentProfiles = {
       "publisher": "Walmart",
       "context": "Sector company",
       "published": "2026-11-19"
-    }
+    },
+    "role": "XLP groups consumer-staples businesses so their relative strength can be measured alongside more cyclical sectors."
   },
   "XLU": {
     "name": "Utilities Select Sector SPDR ETF",
@@ -191,7 +203,8 @@ const instrumentProfiles = {
       "url": "https://get.ycharts.com/resources/blog/monthly-market-wrap/",
       "publisher": "YCharts",
       "context": "Fund or market coverage"
-    }
+    },
+    "role": "XLU adds utilities, whose regulated revenues and sensitivity to interest rates can produce a distinct trend."
   },
   "XLB": {
     "name": "Materials Select Sector SPDR ETF",
@@ -205,7 +218,8 @@ const instrumentProfiles = {
       "url": "https://get.ycharts.com/resources/blog/monthly-market-wrap/",
       "publisher": "YCharts",
       "context": "Fund or market coverage"
-    }
+    },
+    "role": "XLB brings materials producers into the comparison, capturing an equity response to commodity demand."
   },
   "XLRE": {
     "name": "Real Estate Select Sector SPDR ETF",
@@ -219,7 +233,8 @@ const instrumentProfiles = {
       "url": "https://www.cnbc.com/2026/11/24/commercial-real-estate-activity-falls-14percent-in-october.html",
       "publisher": "CNBC",
       "context": "Property market"
-    }
+    },
+    "role": "XLRE isolates real estate within the S&P 500, complementing the broader property universe in VNQ."
   },
   "XLC": {
     "name": "Communication Services Select Sector SPDR ETF",
@@ -234,7 +249,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Sector company",
       "published": "2026-12-07"
-    }
+    },
+    "role": "XLC adds communications and media businesses as a sector-level candidate."
   },
   "SMH": {
     "name": "VanEck Semiconductor ETF",
@@ -248,7 +264,8 @@ const instrumentProfiles = {
       "url": "https://invezz.com/news/2026/12/07/smh-and-soxx-outflows-spike-as-chip-stocks-drop-opportunity-or-warning-sign/",
       "publisher": "Invezz",
       "context": "Fund or market coverage"
-    }
+    },
+    "role": "SMH isolates chipmakers so a semiconductor trend can be compared with the wider technology sector."
   },
   "IBB": {
     "name": "iShares Biotechnology ETF",
@@ -263,7 +280,8 @@ const instrumentProfiles = {
       "publisher": "Nasdaq / MarketBeat",
       "context": "Fund or market coverage",
       "published": "2026-12-01"
-    }
+    },
+    "role": "IBB isolates biotechnology, giving the scan an industry-level alternative to broad healthcare."
   },
   "VNQ": {
     "name": "Vanguard Real Estate ETF",
@@ -277,7 +295,8 @@ const instrumentProfiles = {
       "url": "https://www.cnbc.com/2026/11/24/commercial-real-estate-activity-falls-14percent-in-october.html",
       "publisher": "CNBC",
       "context": "Fund or market coverage"
-    }
+    },
+    "role": "VNQ adds a broad listed-property basket so the scan can pick up real-estate trends beyond individual companies."
   },
   "EFA": {
     "name": "iShares MSCI EAFE ETF",
@@ -292,7 +311,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "EFA adds developed markets outside the US and Canada to the daily return comparison."
   },
   "EEM": {
     "name": "iShares MSCI Emerging Markets ETF",
@@ -306,7 +326,8 @@ const instrumentProfiles = {
       "url": "https://www.etftrends.com/indonesia-stocks-tank-fresh-msci-em-downgrade-threat/",
       "publisher": "ETF Trends",
       "context": "Fund or market coverage"
-    }
+    },
+    "role": "EEM gives emerging-market equities a place alongside developed-market and US funds."
   },
   "EWJ": {
     "name": "iShares MSCI Japan ETF",
@@ -321,7 +342,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "EWJ isolates Japan so its market can qualify even when a wider international basket follows a different trend."
   },
   "FXI": {
     "name": "iShares China Large-Cap ETF",
@@ -336,7 +358,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Fund or market coverage",
       "published": "2026-12-03"
-    }
+    },
+    "role": "FXI provides targeted exposure to large Chinese companies alongside the broader emerging-market fund."
   },
   "TLT": {
     "name": "iShares 20+ Year Treasury Bond ETF",
@@ -351,7 +374,8 @@ const instrumentProfiles = {
       "publisher": "The Wall Street Journal",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "TLT adds long-dated Treasury bonds, a way to compare strength at the long end of the yield curve with equities."
   },
   "IEF": {
     "name": "iShares 7-10 Year Treasury Bond ETF",
@@ -366,7 +390,8 @@ const instrumentProfiles = {
       "publisher": "The Wall Street Journal",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "IEF adds intermediate Treasury maturities as a shorter-duration counterpart to TLT."
   },
   "HYG": {
     "name": "iShares iBoxx $ High Yield Corporate Bond ETF",
@@ -381,7 +406,8 @@ const instrumentProfiles = {
       "publisher": "Vanguard",
       "context": "Fund or market coverage",
       "published": "2026-11-10"
-    }
+    },
+    "role": "HYG brings below-investment-grade corporate credit into the scan, alongside higher-quality corporate bonds in LQD."
   },
   "LQD": {
     "name": "iShares iBoxx $ Investment Grade Corporate Bond ETF",
@@ -396,7 +422,8 @@ const instrumentProfiles = {
       "publisher": "The Wall Street Journal",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "LQD adds investment-grade corporate bonds so the scan can distinguish their trend from Treasuries and high-yield credit."
   },
   "GLD": {
     "name": "SPDR Gold Shares",
@@ -411,7 +438,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "GLD gives the ranking exposure to gold without requiring the bot to trade futures or hold bullion."
   },
   "SLV": {
     "name": "iShares Silver Trust",
@@ -426,7 +454,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "SLV adds silver as a separate candidate, so the precious-metals comparison extends beyond gold."
   },
   "USO": {
     "name": "United States Oil Fund",
@@ -441,7 +470,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Fund or market coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "USO adds an oil-futures-linked instrument alongside the shares of energy producers."
   },
   "SKHY": {
     "name": "SK hynix",
@@ -456,7 +486,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-01"
-    }
+    },
+    "role": "SKHY was the symbol used in the bot’s earlier intraday mode. It is also configured for the daily scan, where eligibility depends on having enough price history."
   },
   "AAPL": {
     "name": "Apple",
@@ -471,7 +502,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-02"
-    }
+    },
+    "role": "AAPL is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in consumer devices and services to compare with the funds."
   },
   "AXP": {
     "name": "American Express",
@@ -485,7 +517,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/347113-american-express-declares-regular-quarterly-dividend-on-common-shares/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "AXP is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in card lending and payments to compare with the funds."
   },
   "BA": {
     "name": "Boeing",
@@ -499,7 +532,8 @@ const instrumentProfiles = {
       "url": "https://www.tipranks.com/news/boeing-stock-nyseba-slips-despite-new-simulators-in-miami",
       "publisher": "TipRanks",
       "context": "Company coverage"
-    }
+    },
+    "role": "BA is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in commercial aerospace to compare with the funds."
   },
   "CAT": {
     "name": "Caterpillar",
@@ -513,7 +547,8 @@ const instrumentProfiles = {
       "url": "https://www.barrons.com/articles/caterpillar-stock-ai-compact-construction-equipment-79500887",
       "publisher": "Barrons",
       "context": "Company coverage"
-    }
+    },
+    "role": "CAT is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in construction and mining machinery to compare with the funds."
   },
   "CSCO": {
     "name": "Cisco Systems",
@@ -528,7 +563,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-02"
-    }
+    },
+    "role": "CSCO is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in networking equipment to compare with the funds."
   },
   "CVX": {
     "name": "Chevron",
@@ -543,7 +579,8 @@ const instrumentProfiles = {
       "publisher": "Chevron",
       "context": "Company coverage",
       "published": "2026-12-02"
-    }
+    },
+    "role": "CVX is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in integrated oil and gas to compare with the funds."
   },
   "DIS": {
     "name": "Walt Disney",
@@ -557,7 +594,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/347112-the-walt-disney-company-board-appoints-doug-mcmillon-as-new-director/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "DIS is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in entertainment and media to compare with the funds."
   },
   "GE": {
     "name": "GE Aerospace",
@@ -572,7 +610,8 @@ const instrumentProfiles = {
       "publisher": "GlobeNewswire",
       "context": "Company coverage",
       "published": "2026-11-25"
-    }
+    },
+    "role": "GE is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in aircraft engines and services to compare with the funds."
   },
   "GS": {
     "name": "Goldman Sachs",
@@ -587,7 +626,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-01"
-    }
+    },
+    "role": "GS is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in investment banking and capital markets to compare with the funds."
   },
   "HD": {
     "name": "Home Depot",
@@ -601,7 +641,8 @@ const instrumentProfiles = {
       "url": "https://www.pymnts.com/news/retail/2026/home-depot-expands-ai-planning-tool-to-lock-in-pro-loyalty/",
       "publisher": "PYMNTS",
       "context": "Company coverage"
-    }
+    },
+    "role": "HD is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in home improvement retail to compare with the funds."
   },
   "IBM": {
     "name": "IBM",
@@ -615,7 +656,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/353584-ibm-accelerates-efforts-to-help-businesses-and-governments-transition-to-post-quantum-cryptography/",
       "publisher": "PR Newswire",
       "context": "Company coverage"
-    }
+    },
+    "role": "IBM is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in enterprise computing and consulting to compare with the funds."
   },
   "INTC": {
     "name": "Intel",
@@ -630,7 +672,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "INTC is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in chip design and manufacturing to compare with the funds."
   },
   "JNJ": {
     "name": "Johnson & Johnson",
@@ -645,7 +688,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-03"
-    }
+    },
+    "role": "JNJ is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in medicines and medical devices to compare with the funds."
   },
   "JPM": {
     "name": "JPMorgan Chase",
@@ -659,7 +703,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/354060-j-p-morgan-releases-2027-alternative-investments-outlook-highlighting-selectivity-and-expertise-as-private-and-public-markets-converge/",
       "publisher": "PR Newswire",
       "context": "Company coverage"
-    }
+    },
+    "role": "JPM is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in diversified banking to compare with the funds."
   },
   "KO": {
     "name": "Coca-Cola",
@@ -673,7 +718,8 @@ const instrumentProfiles = {
       "url": "https://www.wsj.com/business/media/regal-entertainment-inks-new-supply-pact-with-coke-in-another-blow-to-pepsi-623a29fd",
       "publisher": "WSJ",
       "context": "Company coverage"
-    }
+    },
+    "role": "KO is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in beverages to compare with the funds."
   },
   "MCD": {
     "name": "McDonald's",
@@ -687,7 +733,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/276652-locked-in-gaming-mcdonald-s-has-u-covered-on-discord/",
       "publisher": "PR Newswire",
       "context": "Company coverage"
-    }
+    },
+    "role": "MCD is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in quick-service restaurants to compare with the funds."
   },
   "MMM": {
     "name": "3M Company",
@@ -702,7 +749,8 @@ const instrumentProfiles = {
       "publisher": "PR Newswire",
       "context": "Company coverage",
       "published": "2026-12-03"
-    }
+    },
+    "role": "MMM is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in diversified manufacturing to compare with the funds."
   },
   "MRK": {
     "name": "Merck & Co.",
@@ -716,7 +764,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/317937-u-s-fda-accepts-merck-s-sblas-for-review-for-keytruda-pembrolizumab-and-keytruda-qlex-tm-pembrolizumab-and-berahyaluronidase-alfa-pmph-each-as-monotherapy-for-certain-patients-with-dmmr-advanced-or-recurrent-endometrial-cancer/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "MRK is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in pharmaceuticals to compare with the funds."
   },
   "MSFT": {
     "name": "Microsoft",
@@ -731,7 +780,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "MSFT is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in enterprise software and cloud computing to compare with the funds."
   },
   "NKE": {
     "name": "NIKE",
@@ -746,7 +796,8 @@ const instrumentProfiles = {
       "publisher": "Nike Investor Relations",
       "context": "Company coverage",
       "published": "2026-11-20"
-    }
+    },
+    "role": "NKE is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in athletic footwear and apparel to compare with the funds."
   },
   "PFE": {
     "name": "Pfizer",
@@ -760,7 +811,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/245341-fda-accepts-pfizer-s-application-for-litfulo-for-adults-with-nonsegmental-vitiligo/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "PFE is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in pharmaceuticals and vaccines to compare with the funds."
   },
   "PG": {
     "name": "Procter & Gamble",
@@ -774,7 +826,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/354049-pantene-and-alix-and-ashtin-earle-unveil-hair-hangover-fix-a-playful-new-campaign-for-hair-recovery/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "PG is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in household and personal care to compare with the funds."
   },
   "RTX": {
     "name": "RTX",
@@ -788,7 +841,8 @@ const instrumentProfiles = {
       "url": "https://www.tipranks.com/news/the-fly/rtxs-raytheon-awarded-other-transactional-authority-agreement-by-u-s-navy-thefly-news",
       "publisher": "TheFly",
       "context": "Company coverage"
-    }
+    },
+    "role": "RTX is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in aerospace and defence to compare with the funds."
   },
   "TRV": {
     "name": "Travelers Companies",
@@ -802,7 +856,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/290452-travelers-introduces-ai-powered-quoting-tool-for-workers-compensation/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "TRV is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in property and casualty insurance to compare with the funds."
   },
   "UNH": {
     "name": "UnitedHealth Group",
@@ -816,7 +871,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/264959-unitedhealth-group-expands-commitment-to-continue-to-build-georgia-s-healthcare-workforce/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "UNH is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in health insurance and services to compare with the funds."
   },
   "V": {
     "name": "Visa",
@@ -830,7 +886,8 @@ const instrumentProfiles = {
       "url": "https://stockanalysis.com/news/pr/352629-new-visa-data-tool-measures-financial-connectivity-across-42-economies/",
       "publisher": "Business Wire",
       "context": "Company coverage"
-    }
+    },
+    "role": "V is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in payment networks to compare with the funds."
   },
   "VZ": {
     "name": "Verizon",
@@ -845,7 +902,8 @@ const instrumentProfiles = {
       "publisher": "Reuters",
       "context": "Company coverage",
       "published": "2026-12-07"
-    }
+    },
+    "role": "VZ is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in wireless communications to compare with the funds."
   },
   "WMT": {
     "name": "Walmart",
@@ -860,7 +918,8 @@ const instrumentProfiles = {
       "publisher": "Walmart",
       "context": "Company coverage",
       "published": "2026-11-19"
-    }
+    },
+    "role": "WMT is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in large-scale retail to compare with the funds."
   },
   "XOM": {
     "name": "Exxon Mobil",
@@ -874,6 +933,7 @@ const instrumentProfiles = {
       "url": "https://www.wsj.com/business/energy-oil/see-how-exxon-is-revamping-its-biggest-refinery-to-make-more-diesel-e273a214",
       "publisher": "WSJ",
       "context": "Company coverage"
-    }
+    },
+    "role": "XOM is part of the January 2016 Dow constituent list used in the project’s stock tests. It gives the daily ranking an individual company in integrated energy production and refining to compare with the funds."
   }
 };
