@@ -194,11 +194,12 @@ function drawLandingMotion() {
   const travel = Math.max(1, box.height - stickyScene.offsetHeight);
   const top = parseFloat(getComputedStyle(stickyScene).top) || 0;
   const progress = Math.min(1, Math.max(0, (top - box.top) / travel));
-  stage.style.setProperty("--terrain-scale", (1 + progress * .36).toFixed(4));
+  stage.style.setProperty("--terrain-scale", (1 + progress * (innerWidth < 760 ? .68 : 1.05)).toFixed(4));
   stage.style.setProperty("--track-offset", (progress * 65).toFixed(1) + "%");
   const splitBox = allocationImage.getBoundingClientRect();
-  const reveal = Math.min(1, Math.max(0, (innerHeight - splitBox.top) / (innerHeight * .65 + splitBox.height * .35)));
-  allocationImage.style.setProperty("--split-scale", (1.25 - reveal * .25).toFixed(4));
+  const reveal = Math.min(1, Math.max(0, (innerHeight - splitBox.top) / (innerHeight + splitBox.height)));
+  allocationImage.style.setProperty("--method-travel", ((.5 - reveal) * 12).toFixed(2) + "%");
+  allocationImage.style.setProperty("--split-scale", (1.18 + .10 * Math.sin(Math.PI * reveal)).toFixed(4));
 }
 function queueLandingMotion() {
   if (!landing.hidden && !reduceMotion.matches && !frame) frame = requestAnimationFrame(drawLandingMotion);
@@ -217,6 +218,14 @@ function showReplayBars() {
     '</b></p><div class="replay-track" aria-hidden="true"><i style="width:' +
     (numericEquity(run) / largest * 100) + '%"></i></div></div>'
   ).join("");
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
+  container.classList.add("replay-waiting");
+  const replayObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    container.classList.remove("replay-waiting");
+    replayObserver.disconnect();
+  }, {threshold: .35});
+  replayObserver.observe(container);
 }
 function render() {
   observer?.disconnect();

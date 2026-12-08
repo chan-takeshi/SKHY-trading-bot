@@ -78,11 +78,11 @@
       <section class="market-section" id="charts" tabindex="-1" aria-labelledby="market-title">
         <div class="market-heading">
           <p class="kicker"><span class="keyline"></span>Watchlist study</p>
-          <h2 id="market-title">Reading a pullback.</h2>
-          <p>Start with Boeing’s June 2011 dip. Compare two weekly closing prices, then read the volume bars below to see whether trading picked up.</p>
+          <h2 id="market-title">Reading the weekly move.</h2>
+          <p>Compare Boeing’s latest two weeks in this study. Did more shares change hands as the price rose? Inspect any candle to see the figures.</p>
         </div>
         <div class="market-example" id="stock-reading">
-          <p class="reading-date" id="reading-date">Week ending 24 June 2011</p>
+          <p class="reading-date" id="reading-date">Week ending 4 December 2026</p>
           <p id="reading-price"></p>
           <p id="reading-volume"></p>
           <a id="reading-profile" class="text-action" href="#watchlist/BA">Explore Boeing in the watchlist</a>
@@ -91,16 +91,16 @@
         <div class="market-board" id="stock-board">
           <div class="market-instruments" role="group" aria-label="Choose a stock"></div>
           <div class="market-plot-header">
-            <div><h3 id="stock-name">Boeing (BA)</h3><p class="market-period">Weekly · Jan–Jun 2011 · USD</p></div>
+            <div><h3 id="stock-name">Boeing (BA)</h3><p class="market-period">Weekly · 28 Sep–4 Dec 2026 · USD</p></div>
             <div class="market-switch" role="group" aria-label="Price chart type"><button type="button" data-view="candles" aria-pressed="true">Candles</button><button type="button" data-view="line" aria-pressed="false">Closing price</button></div>
           </div>
           <div id="stock-plot"></div>
-          <div class="market-inspect"><label for="stock-week">Inspect week</label><input id="stock-week" type="range" min="0" max="24" value="24" step="1"><output id="stock-date" for="stock-week"></output></div>
+          <div class="market-inspect"><label for="stock-week">Inspect week</label><input id="stock-week" type="range" min="0" max="9" value="9" step="1"><output id="stock-date" for="stock-week"></output></div>
           <dl class="market-values">
             <div><dt>Open</dt><dd data-value="open"></dd></div><div><dt>High</dt><dd data-value="high"></dd></div><div><dt>Low</dt><dd data-value="low"></dd></div><div><dt>Close</dt><dd data-value="close"></dd></div><div><dt>Volume (shares)</dt><dd data-value="volume"></dd></div>
           </dl>
         </div>
-        <figcaption class="market-source"><span><b class="up-mark" aria-hidden="true"></b>Closed at or above open</span><span><b class="down-mark" aria-hidden="true"></b>Closed below open</span><details><summary>Historical data source</summary><p>Selected weekly observations from Michael Brown’s <a href="https://doi.org/10.24432/C5788V" target="_blank" rel="noopener">Dow Jones Index dataset at UCI</a>, reproduced under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Prices are shown as published.</p></details></figcaption>
+        <figcaption class="market-source"><span><b class="up-mark" aria-hidden="true"></b>Closed at or above open</span><span><b class="down-mark" aria-hidden="true"></b>Closed below open</span><details><summary>Historical data source</summary><p>Weekly candles combine daily open, high, low, close and share volume through 4 December 2026. The week ending 27 November had four trading days. Source: Stock Analysis daily history for <a href="https://stockanalysis.com/stocks/ba/history/" target="_blank" rel="noopener">BA</a>, <a href="https://stockanalysis.com/stocks/ko/history/" target="_blank" rel="noopener">KO</a>, <a href="https://stockanalysis.com/stocks/msft/history/" target="_blank" rel="noopener">MSFT</a>.</p></details></figcaption>
         </figure>
       </section>
       <section class="results-section" id="replays" tabindex="-1" aria-labelledby="replays-title">

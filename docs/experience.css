@@ -200,3 +200,17 @@
   .home-footer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .home-footer > * { justify-self:start; }
 }
+
+/* Keep the terrain continuous at the edges of the opening scene. */
+@media (min-width: 761px) {
+  .scene-visual { overflow: visible; }
+  .terrain-image { right: -8%; width: 78%; transform-origin: 61% 53%; }
+  .scene-content { position:relative; }
+  .scene-visual::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,var(--ink) 0%,transparent 60%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zoom-scene::after { height:60svh; }
+  .method-image img { transform:translateY(var(--method-travel,0%)) scale(var(--split-scale,1.18)); }
+  .replay-track i { transform-origin:left; transition:transform 1100ms cubic-bezier(.2,.7,.2,1); }
+  .replay-waiting .replay-track i { transform:scaleX(0); }
+}
