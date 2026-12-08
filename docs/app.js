@@ -181,9 +181,9 @@ const homeMain = document.getElementById("home-main");
 const skipLink = document.querySelector(".skip");
 const homeRoutes = new Set(["", "home", "method", "replays"]);
 const scene = document.querySelector(".zoom-scene");
-const stickyScene = document.querySelector(".scene-sticky");
 const stage = document.querySelector(".scene-stage");
 const allocationImage = document.querySelector(".method-image");
+const tradingFloor = document.querySelector(".lab-photograph");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let frame = 0;
 
@@ -191,14 +191,17 @@ function drawLandingMotion() {
   frame = 0;
   if (landing.hidden || reduceMotion.matches) return;
   const box = scene.getBoundingClientRect();
-  const travel = Math.max(1, box.height - stickyScene.offsetHeight);
-  const top = parseFloat(getComputedStyle(stickyScene).top) || 0;
-  const progress = Math.min(1, Math.max(0, (top - box.top) / travel));
-  stage.style.setProperty("--terrain-scale", (1 + progress * .36).toFixed(4));
+  const progress = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height)));
+  stage.style.setProperty("--ticker-scale", (1 + progress * .23).toFixed(4));
   stage.style.setProperty("--track-offset", (progress * 65).toFixed(1) + "%");
   const splitBox = allocationImage.getBoundingClientRect();
   const reveal = Math.min(1, Math.max(0, (innerHeight - splitBox.top) / (innerHeight * .65 + splitBox.height * .35)));
   allocationImage.style.setProperty("--split-scale", (1.25 - reveal * .25).toFixed(4));
+  if (tradingFloor) {
+    const floorBox = tradingFloor.getBoundingClientRect();
+    const visible = Math.min(1, Math.max(0, (innerHeight - floorBox.top) / (innerHeight + floorBox.height)));
+    tradingFloor.style.setProperty("--desk-scale", (1.14 - visible * .14).toFixed(4));
+  }
 }
 function queueLandingMotion() {
   if (!landing.hidden && !reduceMotion.matches && !frame) frame = requestAnimationFrame(drawLandingMotion);
@@ -206,6 +209,30 @@ function queueLandingMotion() {
 window.addEventListener("scroll", queueLandingMotion, { passive: true });
 window.addEventListener("resize", queueLandingMotion);
 reduceMotion.addEventListener("change", queueLandingMotion);
+
+const marketClocks = Array.from(document.querySelectorAll("[data-zone]"), item => ({
+  item,
+  time: item.querySelector("time"),
+  formatter: new Intl.DateTimeFormat("en-GB", {
+    timeZone: item.dataset.zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  })
+}));
+let clockTimer;
+function updateMarketClocks() {
+  clearTimeout(clockTimer);
+  if (!marketClocks.length || document.hidden || landing.hidden) return;
+  const now = new Date();
+  for (const {item,time,formatter} of marketClocks) {
+    const reading = formatter.format(now);
+    const [hours,minutes] = reading.split(":").map(Number);
+    time.textContent = reading;
+    time.dateTime = now.toISOString();
+    item.style.setProperty("--hours", (hours % 12 * 30 + minutes / 2) + "deg");
+    item.style.setProperty("--minutes", (minutes * 6) + "deg");
+  }
+  clockTimer = setTimeout(updateMarketClocks, 60000 - (now.getTime() % 60000));
+}
+document.addEventListener("visibilitychange", updateMarketClocks);
 
 function showReplayBars() {
   const container = document.getElementById("replay-bars");
@@ -229,6 +256,7 @@ function render() {
   labHost.hidden = !isLab;
   skipLink.hidden = isLab;
   landing.hidden = !isHome;
+  updateMarketClocks();
   document.querySelector(".sidebar").hidden = isHome || isLab;
   document.querySelector(".shell").hidden = isHome || isLab;
   if(isLab){
