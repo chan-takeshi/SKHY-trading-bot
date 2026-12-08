@@ -9,7 +9,9 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="experience.css">
-  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="market-charts.css">
+  <script src="market-chart-data.js" defer></script>
+  <script src="market-charts.js" defer></script>
   <script src="instruments.js" defer></script>
   <script src="instrument-news.js" defer></script>
   <link rel="stylesheet" href="feedback.css">
@@ -23,10 +25,10 @@
   <div id="landing">
     <header class="site-mast">
       <div class="mast-inner">
-        <a class="wordmark" href="#home" aria-label="Signal Desk home"><img src="mark.svg" width="35" height="35" alt="">Signal Desk</a>
+        <a class="wordmark" href="#home" aria-label="Signal Desk home"><img src="mark.svg" width="32" height="32" alt="">Signal Desk</a>
         <button type="button" class="phone-menu-toggle" id="phone-menu-toggle" aria-controls="site-navigation" aria-expanded="false">Menu</button>
         <nav id="site-navigation" class="site-navigation" aria-label="Site">
-          <a href="#method">The strategy</a><a href="#replays">Replay results</a><a href="#simulator">TraderLab</a><a class="mast-enter" href="#overview">Open dashboard</a>
+          <a href="#method">Method</a><a href="#replays">Replay results</a><a href="#simulator">TraderLab</a><a class="mast-enter" href="#overview">Open dashboard</a>
           <button type="button" data-report class="phone-menu-report">Report a problem</button>
         </nav>
       </div>
@@ -34,56 +36,80 @@
     <main class="home-main" id="home-main" tabindex="-1">
       <section class="zoom-scene" aria-labelledby="home-title">
         <div class="scene-sticky">
-          <div class="scene-stage">
-            <div class="scene-visual"><img class="ticker-image" src="ticker-hero.webp" width="1672" height="941" fetchpriority="high" alt="A mechanical stock ticker feeds a curled strip of orange paper from beneath its glass dome."></div>
-            <div class="scene-content">
-              <p class="folio"><i></i> Market research &amp; simulation</p>
-              <h1 id="home-title">Read the<br><em>market<span>.</span></em></h1>
-              <p class="scene-description">Explore the rules behind a daily SPY strategy. Then take the trading seat and test your own decisions against two rival desks.</p>
-              <div class="hero-actions"><a class="action-fill" href="#overview">Open dashboard</a><a class="action-line" href="#simulator">Launch TraderLab</a></div>
-            </div>
-            <div class="scene-base"><a class="scroll-prompt" href="#method"><span class="scroll-track" aria-hidden="true"></span>Explore the strategy</a><span class="asset-caption">Mechanical stock ticker</span></div>
+        <div class="scene-stage">
+          <div class="scene-visual" aria-hidden="true">
+            <img class="terrain-image" src="relief.webp" width="1536" height="1024" fetchpriority="high" alt="">
+          </div>
+          <div class="scene-content">
+            <p class="kicker"><span class="keyline"></span>Systematic trading research</p>
+            <h1 id="home-title">Signal<br> Desk<span>.</span></h1>
+            <p class="scene-description">Study how a daily SPY strategy handles risk. Then take a seat at a simulated trading desk and see how your decisions compare.</p>
+            <a class="enter-button" href="#overview"><i data-icon="grid"></i>Open dashboard</a>
+            <a class="hero-lab" href="#simulator">Launch TraderLab</a>
+          </div>
+          <div class="scene-base">
+            <a class="scroll-prompt" href="#charts"><span class="scroll-track" aria-hidden="true"></span>Explore stock charts</a>
+            <span class="asset-caption">SPY / S&amp;P 500 ETF</span>
           </div>
         </div>
-      </section>
-      <section class="clock-strip" aria-label="Market centre clocks">
-        <h2>Market clocks</h2><ul>
-            <li data-zone="America/New_York"><span class="clock-face" aria-hidden="true"><i></i><b></b></span><span class="clock-reading"><strong>New York</strong><time>—</time></span></li>
-            <li data-zone="Europe/London"><span class="clock-face" aria-hidden="true"><i></i><b></b></span><span class="clock-reading"><strong>London</strong><time>—</time></span></li>
-            <li data-zone="Asia/Tokyo"><span class="clock-face" aria-hidden="true"><i></i><b></b></span><span class="clock-reading"><strong>Tokyo</strong><time>—</time></span></li>
-        </ul>
-      </section>
-      <section class="method-section editorial-section" id="method" tabindex="-1" aria-labelledby="method-title">
-        <div class="feature-copy"><p class="folio"><i></i>The strategy</p>
-          <h2 id="method-title">One portfolio.<br>Two halves.</h2>
-          <p>Half the portfolio targets SPY, an ETF tracking the S&amp;P 500. The other half trades pullbacks in stronger names from a 60-symbol watchlist.</p>
-          <a class="action-ink" href="#strategy">Read the trading rules</a>
+      <dl class="spec-strip" aria-label="Strategy configuration">
+        <div><dt>Core allocation</dt><dd>50<span>%</span> <small>SPY</small></dd></div>
+        <div><dt>Watchlist</dt><dd>60 <small>symbols</small></dd></div>
+        <div><dt>Signal frequency</dt><dd>Daily</dd></div>
+      </dl>
         </div>
-        <figure class="allocation-sheet"><div class="plate-title"><h3>Portfolio allocation</h3><span>Target weights</span></div>
-          <div class="method-image"><div class="allocation-disc" aria-hidden="true"></div></div>
-          <figcaption><div><span class="legend-key solid"></span><b>50%</b> SPY core</div><div><span class="legend-key lined"></span><b>50%</b> Active strategy</div></figcaption>
+      </section>
+      <section class="market-section" id="charts" tabindex="-1" aria-labelledby="market-title">
+        <div class="market-heading">
+          <div><p class="kicker"><span class="keyline"></span>Market charts</p><h2 id="market-title">Price &amp; volume.</h2></div>
+          <p>Follow three US stocks through the first half of 2011. Select a ticker and inspect a week to see how far the price moved and how many shares traded.</p>
+        </div>
+        <div class="market-board" id="stock-board">
+          <div class="market-instruments" role="group" aria-label="Choose a stock"></div>
+          <div class="market-plot-header">
+            <div><h3 id="stock-name">Boeing (BA)</h3><p class="market-period">Weekly · Jan–Jun 2011 · USD</p></div>
+            <div class="market-switch" role="group" aria-label="Price chart type"><button type="button" data-view="candles" aria-pressed="true">Candles</button><button type="button" data-view="line" aria-pressed="false">Close line</button></div>
+          </div>
+          <div id="stock-plot"></div>
+          <div class="market-inspect"><label for="stock-week">Inspect week</label><input id="stock-week" type="range" min="0" max="24" value="24" step="1"><output id="stock-date" for="stock-week"></output></div>
+          <dl class="market-values">
+            <div><dt>Open</dt><dd data-value="open"></dd></div><div><dt>High</dt><dd data-value="high"></dd></div><div><dt>Low</dt><dd data-value="low"></dd></div><div><dt>Close</dt><dd data-value="close"></dd></div><div><dt>Volume (shares)</dt><dd data-value="volume"></dd></div>
+          </dl>
+        </div>
+        <div class="market-source"><span><b class="up-mark" aria-hidden="true"></b>Close ≥ open</span><span><b class="down-mark" aria-hidden="true"></b>Close &lt; open</span><details><summary>Historical data source</summary><p>Selected weekly observations from Michael Brown’s <a href="https://doi.org/10.24432/C5788V" target="_blank" rel="noopener">Dow Jones Index dataset at UCI</a>, reproduced under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Prices are shown as published.</p></details></div>
+      </section>
+      <section class="orientation" aria-labelledby="intro-title">
+        <div><p class="kicker"><span class="keyline"></span>Welcome to Signal Desk</p><h2 id="intro-title">From research<br>to the trading desk.</h2></div>
+        <div class="short-notes"><p><strong>Read the signal.</strong> The dashboard opens up one trading system, from its watchlist to the rule that triggers a trade.</p><p><strong>Look at the downside.</strong> Compare the gains with the deepest fall each portfolio experienced.</p><p><strong>Make the call.</strong> TraderLab puts you in charge of a fictional portfolio or a dealer’s order book.</p></div>
+      </section>
+      <section class="method-section" id="method" tabindex="-1" aria-labelledby="method-title">
+        <div class="method-copy">
+          <p class="kicker"><span class="keyline"></span>The method</p>
+          <h2 id="method-title">Half core.<br>Half active.</h2>
+          <p>Half the portfolio targets SPY. The other half looks for dips in the strongest names on the watchlist, using the same entry and exit rules each day.</p>
+          <a class="text-action" href="#strategy">Read the strategy rules</a>
+        </div>
+        <figure class="method-figure">
+          <div class="method-image"><img src="split-study.webp" width="1200" height="800" loading="lazy" alt="Two layers of a terrain model separated to illustrate the portfolio split."></div>
+          <figcaption><span><i class="swatch core-swatch"></i>50% SPY core</span><span><i class="swatch active-swatch"></i>50% active strategy</span></figcaption>
         </figure>
       </section>
-      <section class="lab-feature" aria-labelledby="arena-head">
-        <figure class="lab-photograph archive-print"><img src="ticker-hero.webp" width="1672" height="941" loading="lazy" alt="A close view of the ticker’s engraved wheels, paper feed and mechanical drive."><figcaption>Price transmission · Ticker mechanism</figcaption></figure>
-        <div class="lab-copy"><p class="folio"><i></i>TraderLab simulation</p><h2 id="arena-head">Take<br> the desk.</h2>
-          <p>Trade the same fictional market as two strategy bots. The clock starts paused. You decide when it moves.</p>
-          <dl class="role-list"><div><dt>Portfolio desk</dt><dd>Allocate $20 million across five stocks.</dd></div><div><dt>Dealer desk</dt><dd>Quote clients and hedge the inventory you take on.</dd></div></dl>
-          <a class="action-fill" href="#simulator">Enter TraderLab</a>
+      <section class="results-section" id="replays" tabindex="-1" aria-labelledby="replays-title">
+        <div class="results-copy">
+          <p class="kicker"><span class="keyline"></span>Historical replays</p>
+          <h2 id="replays-title">What did trade<br>memory change?</h2>
+          <p>Two runs started with $50,000 in November 2017. One allowed recent losses to filter new entries. Compare where they finished in November 2026.</p>
+          <a class="text-action" href="#backtests">Compare the backtests</a>
         </div>
+        <div class="replay-figure"><h3>Final equity</h3><small>USD · November 2026</small><div id="replay-bars"></div></div>
       </section>
-      <section class="results-section editorial-section" id="replays" tabindex="-1" aria-labelledby="replays-title">
-        <div class="feature-copy"><p class="folio"><i></i>Historical replays</p>
-          <h2 id="replays-title">What changed<br>with memory?</h2>
-          <p>Two runs began with $50,000 in November 2017. One let recent losses filter new entries. Compare their closing balances and deepest drawdowns.</p>
-          <a class="action-ink" href="#backtests">Compare both replays</a>
-        </div>
-        <figure class="replay-figure"><figcaption class="plate-title"><h3>Closing balance</h3><span>USD · Nov 2026</span></figcaption><div id="replay-bars"></div><p class="replay-source">Historical strategy simulation · Nov 2017–Nov 2026</p></figure>
+      <section class="arena-feature" aria-labelledby="arena-head">
+        <div><p class="kicker"><span class="keyline"></span>TraderLab · Market simulator</p><h2 id="arena-head">Take a seat<br>on the desk.</h2><p>Manage $20 million across five stocks, or quote prices to clients and hedge the shares you take on. The market starts paused. You decide when the clock moves.</p><a class="enter-button" href="#simulator">Launch TraderLab</a></div>
+        <div class="rival-profiles"><p class="kicker">Your competition</p><article><h3>A fresh pair of rivals</h3><p>Each new market draws two desks from six trading styles. One may chase momentum while another buys recent losers or reacts to company news.</p></article><article><h3>A different news day</h3><p>Fictional company and economic announcements move prices as the clock advances. Your rivals see them when you do.</p></article><small>Play the same scenario again by reusing its seed.</small></div>
       </section>
-      <section class="review-feature" aria-labelledby="review-title"><div class="review-lead"><p class="folio"><i></i>Decision replay</p><h2 id="review-title">What if you’d<br>traded <em>smaller?</em></h2></div>
-        <div class="review-copy"><p>Select the largest drawdown on your scorecard. See the positions and fills behind it, then resize one order and compare the outcome on the same price path.</p><a class="action-ink" href="#simulator">Try a guided session</a></div></section>
+      <section class="orientation closing-review" aria-labelledby="debrief-head"><div><p class="kicker"><span class="keyline"></span>After the session</p><h2 id="debrief-head">Where did your<br>score come from?</h2></div><div class="short-notes"><p><strong>See who finished ahead.</strong> Each desk gets a score out of 100. The breakdown shows what you earned for performance, risk control and how you handled the desk.</p><p><strong>Trace the turning point.</strong> Open your largest drawdown to see which positions contributed to the loss. Resize one fill on the recorded price path and compare the outcome.</p><p><strong>Try one change.</strong> Use the feedback to choose a different position size or quote, then replay the same starting scenario.</p></div></section>
     </main>
-    <footer class="home-footer"><a class="wordmark" href="#home"><img src="mark.svg" height="30" width="30" alt="">Signal Desk</a><nav aria-label="Footer"><a href="#overview">Dashboard</a><a href="#simulator">TraderLab</a><button type="button" class="report-link" data-report>Report a problem</button></nav></footer>
+    <footer class="home-footer"><button type="button" class="report-link" data-report>Report a problem</button><a class="wordmark" href="#home"><img src="mark.svg" height="26" width="26" alt="">Signal Desk</a><a href="#simulator">TraderLab</a><a href="#overview">Open dashboard</a></footer>
   </div>
   <aside class="sidebar" hidden>
     <a href="#home" class="brand" aria-label="Signal Desk home"><img src="mark.svg" alt="" width="33" height="33"><span>Signal Desk</span></a>

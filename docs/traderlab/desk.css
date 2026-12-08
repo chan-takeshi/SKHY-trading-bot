@@ -8,7 +8,6 @@ body { font-family:Inter,"Segoe UI",Arial,sans-serif; font-size:15px; }
 .tabs button { background:transparent; border-color:transparent; color:#b5beac; border-radius:4px; }
 button,.pill,.summary,.notice,.alert,.logline,.marketdepth div,.newsitem,.rfq,.message,.badge,.eventtag,.v2-card,.stickyline { background-color:#22281f; border-color:var(--edge); }
 .tabs button.active,.primary,button[aria-pressed=true] { background:#c4f177; color:#202916; border-color:#c4f177; }
-.lab-brand #leaveLab { color:#ff9b69; }
 button:hover { background:#34412c; color:white; } .primary:hover,.tabs button.active:hover,button[aria-pressed=true]:hover { background:#d4ffa0; color:#17210f; }
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
 .head { background:#22271f; }.panel,.metric,.result-block { background:var(--panel); border:1px solid var(--edge); }
@@ -17,8 +16,7 @@ select,input,textarea { background:#131711; border:1px solid #47513e; color:var(
 .tiny,.badge { font-size:12px; }.chartwrap { background:#111810; }
 .lab-intro,.match-grid,.desk-choices { display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(15px,3vw,58px); }
 .lab-intro { align-items:center; padding:clamp(28px,5vw,72px) 0; }
-.lab-kicker { font:500 12px Consolas,monospace; text-transform:uppercase; letter-spacing:.1em; color:#ff9b69; margin:0 0 13px; }
-.tabs button.active,.tabs button.active:hover { background:#ff6a2b; border-color:#ff6a2b; color:#21140c; }
+.lab-kicker { font:500 12px Consolas,monospace; text-transform:uppercase; letter-spacing:.1em; color:var(--cyan); margin:0 0 13px; }
 .lab-intro h1,.review-header h1 { font-size:clamp(42px,5.4vw,84px); line-height:1; font-weight:550; letter-spacing:-.075em; margin:0; }
 .lab-intro p:not(.lab-kicker),.desk-choices p:not(.lab-kicker),.lab-help p,.result-block p,.score-method p { color:#c5cebc; line-height:1.65; max-width:66ch; }
 .brief-spec { margin:0; border-block:1px solid var(--edge); }

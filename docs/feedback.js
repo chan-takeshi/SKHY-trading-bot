@@ -39,7 +39,7 @@ const SignalFeedback = (function setupFeedback() {
       return info;
     }
     const route = location.hash.slice(1).split(/[/?]/)[0];
-    return {screen:["overview","strategy","watchlist","backtests","simulator","method","replays"].includes(route) ? route : "home"};
+    return {screen:["overview","strategy","watchlist","backtests","simulator","method","replays","charts"].includes(route) ? route : "home"};
   }
 
   function contextSummary(info) {
