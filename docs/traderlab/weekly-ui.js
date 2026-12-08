@@ -64,7 +64,7 @@ const weeklyDesk = (() => {
     else if(!board.length) contents='<p>No one has finished a ranked attempt this week.</p>';
     else contents=`<div class="replay-scroll"><table class="ranks"><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Net P&amp;L</th></tr></thead><tbody>${board.map(row=>`<tr><td>${esc(row.rank)}</td><th scope="row">${esc(row.name)}${row.mine?' (you)':''}</th><td>${esc(row.score)}</td><td>${amount(row.pnl)}</td></tr>`).join("")}</tbody></table></div>`;
     const refresh=isEmbeddedFile()?'':button("refresh",online?"Refresh standings":"Reconnect");
-    return `<article class="result-block"><h2>Weekly leaderboard</h2>${contents}${refresh}</article>`;
+    return `<details class="score-method weekly-board"${root.querySelector(".weekly-board")?.open?" open":""}><summary>Weekly leaderboard</summary>${contents}${refresh}</details>`;
   }
   function opponents(view){
     const rows=view.standings.map(p=>`<tr><th scope="row">${esc(p.name)}</th><td>${esc(p.score)}</td><td>${plus(p.pnl)}</td></tr>`);

@@ -54,6 +54,7 @@ function installPhoneDeskBar() {
     const ticket = phoneTradeTicket();
     if (uiPage !== ticket.page) showPage(ticket.page);
     const input = document.getElementById(ticket.input);
+    if (typeof revealTicket === "function") revealTicket(input);
     // Use a non-editing focus target so a single tap reveals the form without opening the keyboard.
     const target = input?.closest(".formrow") || input;
     if (target) {

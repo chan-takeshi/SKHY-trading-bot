@@ -170,9 +170,6 @@ function practiceRender() {
     $("clock").textContent=formatTime(s.t)+" / 02:00 · Practice";
     $("scenarioStatus").innerHTML="<strong>Guided practice</strong> · "+formatTime(Math.max(0,120-s.t))+" remaining";
   }
-  if (uiPage==="brief") setPracticePanel("practice-start",
-    '<section class="practice-box"><h2>Try a two-minute practice</h2><p>Place one trade, see its effect and open a short debrief. Choose a desk to begin.</p>'+
-    '<div class="desk-switch"><button type="button" data-practice="buy">Practise portfolio trading</button><button type="button" data-practice="sell">Practise dealer quoting</button></div></section>');
   if (uiPage==="buy") {
     setPracticePanel("practice-buy",desk==="buy"&&!s.done?practicePanel(desk):"");
     setPracticePanel("preview-buy",s.done?"":previewPortfolio());
@@ -208,6 +205,7 @@ function handlePracticeAction(event) {
     }
     updateUI();
     const target=$(desk==="buy"?"buyBtn":"sendQuote");
+      if(typeof revealTicket==="function") revealTicket(target);
     target.scrollIntoView?.({block:"center"});target.focus?.({preventScroll:true});
   }
   if(action==="step"||action==="close") advance(Math.min(120-s.t,action==="step"?10:120));
