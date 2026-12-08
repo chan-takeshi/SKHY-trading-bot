@@ -125,3 +125,46 @@ tr.selected,.queueitem.active,.newsitem:first-child { background:#283322; }tr.se
   .brand-icon { width:24px; height:24px; }
   .top { gap:6px; }
 }
+
+/* Trading floor entrance */
+.welcome { max-width:1180px; }
+.floor-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.06fr); gap:clamp(24px,5vw,82px); align-items:center; padding:clamp(48px,7.8vw,116px) 0 clamp(40px,6.7vw,92px); }
+.floor-intro .role-side { color:var(--lime); }
+.floor-intro h1 { margin:10px 0 16px; font-size:clamp(66px,7.9vw,116px); font-weight:630; line-height:.98; letter-spacing:-.085em; color:#faf8ef; }
+.floor-intro h1 span { color:var(--lime); }
+.floor-intro > p:not(.role-side) { max-width:40ch; color:#c7d0c2; font-size:clamp(16px,1.25vw,19px); }
+.entry-actions { display:flex; flex-wrap:wrap; gap:10px; margin:25px 0 8px; }
+.entry-actions button { border:0; border-radius:5px; padding:12px 18px; color:#101810; font-weight:700; font-size:16px; }
+#chooseBuy { background:var(--lime); } #chooseSell { background:var(--orange); }
+.entry-actions button:hover { filter:brightness(1.12); }
+button.practice-link { padding:8px 0; background:none; border:0; color:var(--muted); text-decoration:underline; text-underline-offset:4px; font-size:14px; }
+.opening-print { margin:0; padding:24px clamp(12px,2.2vw,32px) 14px; min-width:0; background:linear-gradient(144deg,#1d281d,#121912 68%); border-block:1px solid #41503b; }
+.opening-print figcaption,.print-axis { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#c0cbb8; font:13px/1.5 Consolas,monospace; }
+.opening-print figcaption span { color:#eef4e9; font-weight:bold; }
+.opening-print small { font:inherit; }.opening-print strong { display:inline-block; margin:10px 12px 0 0; font-size:clamp(27px,3vw,48px); font-weight:550; letter-spacing:-.06em; }
+.sample-change { font:13px Consolas,monospace; color:#d1d8cb; }
+.print-window { height:clamp(135px,15.8vw,238px); overflow:hidden; background-image:linear-gradient(#334030 1px,transparent 1px),linear-gradient(90deg,#2c382a 1px,transparent 1px); background-size:100% 25%,10% 100%; }
+.print-window svg { width:100%; height:100%; display:block; }
+@supports (animation-timeline:view()) { @media(prefers-reduced-motion:no-preference) { .print-window svg { animation:floor-zoom linear both; animation-timeline:view(); animation-range:exit 0% exit 100%; } @keyframes floor-zoom { from {transform:scale(1)} to {transform:scale(1.12)} } } }
+.print-axis { padding-top:8px; }
+.floor-spec { display:flex; border-block:1px solid var(--edge); padding:15px 0; gap:clamp(12px,5vw,80px); color:#c0c9b8; }
+.floor-spec b { color:#f4f6ed; font-weight:600; }
+.practice-heading { margin:42px 0 16px; }.practice-heading h2 { font-size:clamp(28px,3vw,44px); letter-spacing:-.055em; line-height:1.1; margin:0; }
+.practice-heading p { color:var(--muted); margin:8px 0; }
+.dealer-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:16px; align-items:start; }
+.dealer-market { position:sticky; top:12px; }
+.dealer-market .head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.dealer-market h2 { margin:0; font:inherit; }.dealer-market select { width:auto; max-width:100%; }
+.dealer-market .chartwrap { height:clamp(170px,17vw,255px); }.dealer-market .chartlabel { margin:0 0 14px; }
+.dealer-market .body > p:last-child { margin:8px 0 0; }
+.dealer-task,#sell-quotes .work-columns { min-width:0; }
+#sell-quotes .work-columns,.dealer-task .work-columns { grid-template-columns:minmax(0,1fr); }
+.dealer-task #rfqQueue { max-height:145px!important; }
+.quote-options { padding:10px 0; }.quote-options summary { cursor:pointer; color:#cad5c3; }
+#useStreet { margin:8px 0 0; }
+.lab-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.layout[data-screen=sell] .page-title { margin:16px 0 8px; }
+.layout[data-screen=sell] .metricrow { margin:10px 0; }
+@media(max-width:800px) { .dealer-grid { grid-template-columns:minmax(0,1fr); }.dealer-market {position:static;} .dealer-market .chartwrap {height:145px;} }
+@media(max-width:650px) { .floor-hero { grid-template-columns:1fr; padding:35px 0 20px; gap:18px; }.floor-intro h1 {font-size:68px;} .entry-actions {margin:15px 0 2px;} .opening-print {padding:12px 16px;} .opening-print strong {margin-top:4px;} .print-window {height:110px;} .floor-spec {justify-content:space-between; gap:6px; font-size:13px;} .floor-spec b {display:block; font-size:19px;} .practice-heading {margin-top:28px;} }
+
