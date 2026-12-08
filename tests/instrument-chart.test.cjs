@@ -9,6 +9,28 @@ const ctx = vm.createContext({});
 vm.runInContext(["instruments.js","instrument-bars.js","instrument-chart.js"].map(source).join("\n"),ctx);
 const {profiles,bars,hourly} = vm.runInContext("({profiles:instrumentProfiles,bars:instrumentBars,hourly:instrumentChart.hourly})",ctx);
 
+test("every offered range and interval has dated candles for every watchlist instrument",()=>{
+  const {selectRange,definitions}=vm.runInContext("instrumentChart",ctx);
+  for(const [symbol,quarters] of Object.entries(bars)){
+    const data=JSON.parse(source("history/"+symbol+".json"));
+    for(const series of Object.values(data)){
+      for(const [i,[t,o,h,l,c,v]] of series.entries()){
+        assert.ok(i===0 || t>series[i-1][0]);
+        assert.ok(l>0 && l<=Math.min(o,c) && h>=Math.max(o,c) && v>=0);
+      }
+    }
+    for(const [range,intervals] of Object.entries(definitions)){
+      for(const interval of intervals){
+        const rows=selectRange(data,range,interval,quarters);
+        assert.ok(rows.length>0,symbol+" "+range+" "+interval);
+        assert.ok(rows.at(-1)[0]<quarters.at(-1)[0]+15*60);
+        if(range==="Max") assert.deepEqual(rows[0],data["1mo"][0]);
+        if(range==="1D") assert.equal(new Date(rows[0][0]*1000).toISOString().slice(0,10),new Date(rows.at(-1)[0]*1000).toISOString().slice(0,10));
+      }
+    }
+  }
+});
+
 test("every configured profile has a rationale and ordered, valid OHLCV bars",()=>{
   assert.equal(Object.keys(profiles).length,60);
   assert.deepEqual(Object.keys(profiles).sort(),Object.keys(bars).sort());

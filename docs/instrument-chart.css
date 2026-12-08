@@ -22,5 +22,12 @@
 .history-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem;border-block:1px solid var(--border);padding:1rem 0;margin:1rem 0}
 .history-values dd{margin:.3rem 0 0;font-weight:650;font-variant-numeric:tabular-nums}
 .history-source{justify-content:space-between}
+.history-ranges{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:1rem;padding-block:.45rem;border-block:1px solid var(--border)}
+.history-ranges button,.history-status button{font:inherit;cursor:pointer;border:0;border-radius:4px;padding:.48rem .7rem;background:transparent;color:#ccd4cb;font-variant-numeric:tabular-nums}
+.history-ranges button[aria-pressed=true]{background:var(--lime);color:#172013;font-weight:650}
+.history-ranges button:disabled{opacity:.42;cursor:default}
+.history-ranges button:enabled:hover,.history-status button:hover{box-shadow:inset 0 0 0 1px #778474}
+.history-status{color:var(--muted);font-size:.9rem}.history-status:empty{display:none}
+.instrument-plot{cursor:crosshair}
 @media(max-width:760px){.workflow-columns{grid-template-columns:1fr}.history-head{align-items:flex-start;flex-direction:column}.history-values{grid-template-columns:repeat(3,minmax(0,1fr))}.setup-guide pre{font-size:.8rem}}
 

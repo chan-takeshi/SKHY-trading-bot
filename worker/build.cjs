@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const web=fs.existsSync(path.join(root,"docs","index.html"))?"docs":"dist";
 const base=path.join(root,web), assets={};
-const types={html:"text/html",css:"text/css",js:"text/javascript",svg:"image/svg+xml",webp:"image/webp",zip:"application/zip"};
+const types={json:"application/json",html:"text/html",css:"text/css",js:"text/javascript",svg:"image/svg+xml",webp:"image/webp",zip:"application/zip"};
 function collect(dir){
   for(const f of fs.readdirSync(dir,{withFileTypes:true})){
     const source=path.join(dir,f.name);

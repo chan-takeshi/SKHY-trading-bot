@@ -44,11 +44,9 @@
 .site-navigation .mast-enter:hover { border-color: var(--home-orange); color: var(--home-orange-hover); }
 .home-main, .home-footer { max-width: none; }
 .home-main { padding: 0; outline: none; }
-.zoom-scene::after { content: ""; display: block; height: 38svh; }
-.scene-sticky { position: sticky; top: 70px; }
 .scene-stage { position: relative; background: var(--ink); height: clamp(500px, calc(100svh - 190px), 870px); overflow: hidden; isolation: isolate; display: flex; align-items: center; }
 .scene-visual { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.terrain-image { position: absolute; right: -2%; top: 50%; width: 69%; height: auto; transform: translateY(-50%) scale(var(--terrain-scale, 1)); transform-origin: 68% 49%; mask-image: linear-gradient(to right, transparent, black 19%), linear-gradient(to bottom, transparent, black 13%, black 86%, transparent); mask-composite: intersect; }
+.terrain-image { position: absolute; right: -2%; top: 50%; width: 69%; height: auto; transform: translate3d(var(--terrain-x,0%),calc(-50% + var(--terrain-y,0%)),0) scale(var(--terrain-scale,1)); transform-origin: 68% 49%; mask-image: linear-gradient(to right, transparent, black 19%), linear-gradient(to bottom, transparent, black 13%, black 86%, transparent); mask-composite: intersect; }
 #landing .terrain-image { filter: hue-rotate(-52deg) saturate(1.65); }
 .scene-content { padding: 0 0 36px var(--gutter); width: 46%; }
 .kicker, .asset-caption, .scroll-prompt, .spec-strip dt, .replay-figure > small { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .09em; font-weight: 500; }
@@ -156,7 +154,6 @@
   .mast-inner { height: 60px; }.wordmark { font-size: 20px; }.wordmark img { width: 27px; height: 27px; }
   .site-navigation { display: flex; border: 0; gap: 15px; }.site-navigation a { flex: none; }
   .site-navigation .mast-enter { padding: 0 11px; min-height: 36px; }
-  .zoom-scene::after { height: 24svh; }.scene-sticky { top: 60px; }
   .scene-stage { height: clamp(550px, calc(100svh - 158px), 820px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .scene-content { grid-row: 1; padding: 27px var(--gutter) 0; width: 100%; }
   .scene-content h1 { font-size: clamp(78px, 13.8vw, 110px); line-height: .87; margin: 17px 0 13px -.055em; }
@@ -164,7 +161,7 @@
   .scene-description { max-width: 345px; font-size: 16px; }
   .enter-button { margin-top: 15px; padding: 10px 15px; min-height: 42px; }
   .scene-visual { position: relative; grid-row: 2; inset: auto; width: 100%; height: 100%; }
-  .terrain-image { width: 100%; height: 100%; object-fit: contain; right: 0; top: 0; transform: scale(var(--terrain-scale, 1)); transform-origin: 60% 58%; }
+  .terrain-image { width: 100%; height: 100%; object-fit: contain; right: 0; top: 0; transform: translate3d(var(--terrain-x,0%),var(--terrain-y,0%),0) scale(var(--terrain-scale,1)); transform-origin: 60% 58%; }
   .scene-base { position: static; grid-row: 3; padding: 0 var(--gutter) 5px; }.scroll-prompt, .asset-caption { font-size: 11px; }
   .method-section, .results-section { grid-template-columns: 1fr; gap: 32px; scroll-margin-top: 60px; }
   .method-copy h2, .results-copy h2 { font-size: clamp(48px, 8.5vw, 72px); }
@@ -188,11 +185,10 @@
   .method-figure figcaption { gap: 12px; font-size: 13px; }
 }
 @media (max-height: 620px) and (min-width: 761px) {
-  .scene-stage { height: 470px; }.scene-sticky { top: -60px; }.scene-content h1 { font-size: 92px; }
+  .scene-stage { height: 470px; }.scene-content h1 { font-size: 92px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zoom-scene::after { display: none; }.scene-sticky { position: static; }
-  .terrain-image { --terrain-scale: 1 !important; }.method-image img { transform: none; }
+  .terrain-image { --terrain-scale: 1 !important; --terrain-x:0% !important; --terrain-y:0% !important; }.method-image img { transform: none; }
 }
 .report-link { background:transparent; border:0; color:inherit; font:inherit; cursor:pointer; padding:6px; }
 .home-footer .wordmark { order:-1; }
@@ -209,7 +205,6 @@
   .scene-visual::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,var(--ink) 0%,transparent 60%); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .zoom-scene::after { height:105svh; }
   .method-image img { transform-origin:50% 48%; transform:translateY(var(--method-travel,0%)) scale(var(--split-scale,1)); }
   .replay-track i {
     transform-origin: left;
