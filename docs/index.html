@@ -4,35 +4,161 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101210">
-  <meta name="description" content="Explore SPY Signal Desk, a research dashboard for the daily dip-then-trend paper-trading bot.">
-  <title>Overview · Signal Desk</title>
+  <meta name="description" content="Explore a daily SPY strategy, then run a simulated portfolio or dealer desk against two competing trading agents.">
+  <title>Signal Desk | SPY strategy research</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="market-charts.css">
+  <script src="market-chart-data.js" defer></script>
+  <script src="market-charts.js" defer></script>
+  <link rel="stylesheet" href="instrument-chart.css">
+  <script src="instrument-bars.js" defer></script>
+  <script src="instrument-chart.js" defer></script>
   <script src="instruments.js" defer></script>
-  <script src="instrument-news.js?v=2" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="instrument-news.js" defer></script>
+  <link rel="stylesheet" href="feedback.css">
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="guided-path.css">
+  <script src="guided-path.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="feedback.js" defer></script>
+  <script src="mobile.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main-content">Skip to content</a>
-  <aside class="sidebar">
-    <a href="#overview" class="brand" aria-label="Signal Desk overview"><img src="mark.svg" alt="" width="33" height="33"><span>Signal Desk</span></a>
+  <a class="skip" href="#home-main">Skip to content</a>
+  <div id="landing">
+    <header class="site-mast">
+      <div class="mast-inner">
+        <a class="wordmark" href="#home" aria-label="Signal Desk home"><img src="mark.svg" width="32" height="32" alt="">Signal Desk</a>
+        <a class="phone-plan-action" href="#plan">Build my plan</a><button type="button" class="phone-menu-toggle" id="phone-menu-toggle" aria-controls="site-navigation" aria-expanded="false">Menu</button>
+        <nav id="site-navigation" class="site-navigation" aria-label="Site">
+          <a href="#method">Method</a><a href="#replays">Replays</a><a href="#simulator">TraderLab</a><a href="#faq">FAQ</a><a href="#overview">Dashboard</a><a class="mast-enter" href="#plan">Build my plan</a>
+          <button type="button" data-report class="phone-menu-report">Report a problem</button>
+        </nav>
+      </div>
+    </header>
+    <main class="home-main" id="home-main" tabindex="-1">
+      <section id="plan" class="path-page" aria-label="Practice plan" hidden></section>
+      <section class="zoom-scene" aria-labelledby="home-title">
+        <div class="scene-stage">
+          <div class="scene-visual" aria-hidden="true">
+            <img class="terrain-image" src="relief.webp" width="1536" height="1024" fetchpriority="high" alt="">
+          </div>
+          <div class="scene-content">
+            <p class="kicker"><span class="keyline"></span>Systematic trading research</p>
+            <h1 id="home-title">Signal<br> Desk<span>.</span></h1>
+            <p class="scene-description">Study how a daily SPY strategy handles risk. Then take a seat at a simulated trading desk and see how your decisions compare.</p>
+            <a class="enter-button" href="#overview"><i data-icon="grid"></i>Open dashboard</a>
+            <a class="hero-lab" href="#simulator">Launch TraderLab</a>
+          </div>
+          <div class="scene-base">
+            <a class="scroll-prompt" href="#method"><span class="scroll-track" aria-hidden="true"></span>Explore the strategy</a>
+            <span class="asset-caption">SPY / S&amp;P 500 ETF</span>
+          </div>
+        </div>
+      <dl class="spec-strip" aria-label="Strategy configuration">
+        <div><dt>Core allocation</dt><dd>50<span>%</span> <small>SPY</small></dd></div>
+        <div><dt>Watchlist</dt><dd>60 <small>symbols</small></dd></div>
+        <div><dt>Signal frequency</dt><dd>Daily</dd></div>
+      </dl>
+      </section>
+      <section class="symbol-ribbon" aria-label="Browse the watchlist">
+        <div class="ribbon-title"><p>From the watchlist</p><button type="button" id="ribbon-toggle" aria-label="Pause watchlist ticker">Pause</button></div>
+        <div class="ribbon-window"><div class="ribbon-track" id="ribbon-track"></div></div>
+      </section>
+      <section id="tour" class="desk-tour path-editorial" tabindex="-1" aria-labelledby="tour-heading">
+        <header class="tour-heading"><p class="kicker">Inside the desk</p><h2 id="tour-heading">Follow one trade<span>.</span></h2><p>Read a SPY session, size a paper position and see what changed by the close.</p></header>
+        <div class="tour-layout"><div class="tour-choices" id="tour-choices"></div><article class="tour-terminal" aria-label="Historical trade illustration"><header><span>Signal Desk</span><small>SPY / USD</small></header><div id="tour-screen"></div><footer><button type="button" id="tour-play">Play tour</button><button type="button" id="tour-next">Next step</button></footer></article></div>
+      </section>
+      <section class="method-section" id="method" tabindex="-1" aria-labelledby="method-title">
+        <div class="method-copy">
+          <p class="kicker"><span class="keyline"></span>The method</p>
+          <h2 id="method-title">Half core.<br>Half active.</h2>
+          <p>Half the portfolio targets SPY. The other half looks for dips in the strongest names on the watchlist, using the same entry and exit rules each day.</p>
+          <div class="method-links"><a class="text-action" href="#charts">See a watchlist example</a><a href="#strategy">Read the strategy rules</a></div>
+        </div>
+        <figure class="method-figure">
+          <div class="method-image"><img src="split-study.webp" width="1200" height="800" loading="lazy" alt="Two layers of a terrain model separated to illustrate the portfolio split."></div>
+          <figcaption><span><i class="swatch core-swatch"></i>50% SPY core</span><span><i class="swatch active-swatch"></i>50% active strategy</span></figcaption>
+        </figure>
+      </section>
+      <section class="market-section" id="charts" tabindex="-1" aria-labelledby="market-title">
+        <div class="market-heading">
+          <p class="kicker"><span class="keyline"></span>Watchlist study</p>
+          <h2 id="market-title">Reading the weekly move.</h2>
+          <p>Compare Boeing’s latest two weeks in this study. Did more shares change hands as the price rose? Inspect any candle to see the figures.</p>
+        </div>
+        <div class="market-example" id="stock-reading">
+          <p class="reading-date" id="reading-date">Week ending 4 December 2026</p>
+          <p id="reading-price"></p>
+          <p id="reading-volume"></p>
+          <a id="reading-profile" class="text-action" href="#watchlist/BA">Explore Boeing in the watchlist</a>
+        </div>
+        <figure class="market-figure" aria-labelledby="stock-name">
+        <div class="market-board" id="stock-board">
+          <div class="market-instruments" role="group" aria-label="Choose a stock"></div>
+          <div class="market-plot-header">
+            <div><h3 id="stock-name">Boeing (BA)</h3><p class="market-period">Weekly · 28 Sep–4 Dec 2026 · USD</p></div>
+            <div class="market-switch" role="group" aria-label="Price chart type"><button type="button" data-view="candles" aria-pressed="true">Candles</button><button type="button" data-view="line" aria-pressed="false">Closing price</button></div>
+          </div>
+          <div id="stock-plot"></div>
+          <div class="market-inspect"><label for="stock-week">Inspect week</label><input id="stock-week" type="range" min="0" max="9" value="9" step="1"><output id="stock-date" for="stock-week"></output></div>
+          <dl class="market-values">
+            <div><dt>Open</dt><dd data-value="open"></dd></div><div><dt>High</dt><dd data-value="high"></dd></div><div><dt>Low</dt><dd data-value="low"></dd></div><div><dt>Close</dt><dd data-value="close"></dd></div><div><dt>Volume (shares)</dt><dd data-value="volume"></dd></div>
+          </dl>
+        </div>
+        <figcaption class="market-source"><span><b class="up-mark" aria-hidden="true"></b>Closed at or above open</span><span><b class="down-mark" aria-hidden="true"></b>Closed below open</span><details><summary>Historical data source</summary><p>Weekly candles combine daily open, high, low, close and share volume through 4 December 2026. The week ending 27 November had four trading days. Source: Stock Analysis daily history for <a href="https://stockanalysis.com/stocks/ba/history/" target="_blank" rel="noopener">BA</a>, <a href="https://stockanalysis.com/stocks/ko/history/" target="_blank" rel="noopener">KO</a>, <a href="https://stockanalysis.com/stocks/msft/history/" target="_blank" rel="noopener">MSFT</a>.</p></details></figcaption>
+        </figure>
+      </section>
+      <section class="results-section" id="replays" tabindex="-1" aria-labelledby="replays-title">
+        <div class="results-copy">
+          <p class="kicker"><span class="keyline"></span>Historical replays</p>
+          <h2 id="replays-title">What did trade<br>memory change?</h2>
+          <p>Two runs started with $50,000 in November 2017. One allowed recent losses to filter new entries. Compare where they finished in November 2026.</p>
+          <a class="text-action" href="#backtests">Compare the backtests</a>
+        </div>
+        <div class="replay-figure"><h3>Final equity</h3><small>USD · November 2026</small><div id="replay-bars"></div></div>
+      </section>
+      <section class="arena-feature" aria-labelledby="arena-head">
+        <div><p class="kicker"><span class="keyline"></span>TraderLab · Market simulator</p><h2 id="arena-head">Take a seat<br>on the desk.</h2><p>Manage $20 million across five stocks, or quote prices to clients and hedge the shares you take on. The market starts paused. You decide when the clock moves.</p><a class="enter-button" href="#simulator">Launch TraderLab</a></div>
+        <div class="rival-profiles"><p class="kicker">Your competition</p><article><h3>A fresh pair of rivals</h3><p>Each new market draws two desks from six trading styles. One may chase momentum while another buys recent losers or reacts to company news.</p></article><article><h3>A different news day</h3><p>Fictional company and economic announcements move prices as the clock advances. Your rivals see them when you do.</p></article><small>Play the same scenario again by reusing its seed.</small></div>
+      </section>
+      <figure class="desk-note path-editorial"><p class="kicker">From the research desk</p><blockquote>“Each trading day, two minutes after the open, the bot runs once and exits.”</blockquote><figcaption><b>Signal Desk</b><span>Strategy notes from the bot’s README</span><a href="#start">Read the setup guide</a></figcaption></figure>
+      <section id="faq" class="desk-faq path-editorial" aria-labelledby="faq-title" tabindex="-1"><header><p class="kicker">FAQ</p><h2 id="faq-title">Before you start<span>.</span></h2></header>
+        <div><details open><summary>Where should I begin?</summary><p>For a guided route, <a href="#plan">build your practice plan</a>. To explore independently, open the <a href="#overview">strategy overview</a> or choose a desk in <a href="#simulator">TraderLab</a>.</p></details>
+        <details><summary>Are these real trades?</summary><p>TraderLab uses fictional prices, clients and rival desks. The downloadable Python bot runs separately on your computer and connects to an Alpaca paper account. The <a href="#start">setup guide</a> starts with a dry run.</p></details>
+        <details><summary>What dates do the charts cover?</summary><p>The watchlist uses historical prices through 7 December 2026. Choose Max on a profile to see its earliest available history, or 1D to inspect individual minutes.</p></details>
+        <details><summary>What does trade memory do?</summary><p>The bot checks its record of past losses before opening another position. The <a href="#backtests">backtests</a> let you compare the same strategy with this rule switched on and off.</p></details>
+        <details><summary>How do I review a TraderLab session?</summary><p>The scorecard breaks down performance and risk. Open the largest drawdown to see which positions contributed, then resize a fill in Decision Replay and compare the outcome on the same price path.</p></details>
+        <details><summary>Can I come back to my plan?</summary><p>Yes. When browser storage is available, this browser saves your answers as you go. Open <a href="#plan">your plan</a> again to continue or change them.</p></details></div>
+      </section>
+    </main>
+    <footer class="home-footer"><button type="button" class="report-link" data-storage>Storage details</button><button type="button" class="report-link" data-report>Report a problem</button><a class="wordmark" href="#home"><img src="mark.svg" height="26" width="26" alt="">Signal Desk</a><a href="#simulator">TraderLab</a><a href="#overview">Open dashboard</a></footer>
+  </div>
+  <aside class="sidebar" hidden>
+    <a href="#home" class="brand" aria-label="Signal Desk home"><img src="mark.svg" alt="" width="33" height="33"><span>Signal Desk</span></a>
     <p class="nav-label">Workspace</p>
     <nav aria-label="Workspace">
       <a href="#overview" data-route="overview"><i data-icon="grid"></i><span>Overview</span></a>
       <a href="#backtests" data-route="backtests"><i data-icon="chart"></i><span>Backtests</span></a>
       <a href="#strategy" data-route="strategy"><i data-icon="sliders"></i><span>Strategy</span></a>
       <a href="#watchlist" data-route="watchlist"><i data-icon="list"></i><span>Watchlist</span></a>
+      <a href="#start" data-route="start"><i data-icon="download"></i><span>Get the bot</span></a>
     </nav>
+    <a class="workspace-lab" href="#simulator">Launch TraderLab</a>
     <div class="sidebar-end"><span class="connection-icon"><i data-icon="terminal"></i></span><div><b>Alpaca Paper</b><small>Execution environment</small></div></div>
   </aside>
-  <div class="shell">
+  <div class="shell" hidden>
     <header class="topbar">
       <div class="crumb"><i data-icon="panel"></i><span>Workspace</span><em>/</em><strong id="crumb">Overview</strong></div>
       <div class="top-actions"><span class="paper"><b></b>Paper trading</span><span class="divider"></span><a class="source-btn" href="https://github.com/chan-takeshi/SKHY-trading-bot" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span></a></div>
     </header>
     <main id="main-content" tabindex="-1"></main>
-    <footer><span>Signal Desk</span><span>Historical research · USD</span></footer>
+    <footer><span>Signal Desk</span><button type="button" class="report-link" data-report>Report a problem</button><span>Historical research · USD</span></footer>
   </div>
-  <noscript><p>Enable JavaScript to explore the dashboard. The strategy and replay results are available in the GitHub repository linked above.</p></noscript>
+  <div id="lab-host" hidden><iframe id="lab-frame" title="TraderLab competitive trading simulator" data-src="traderlab/index.html"></iframe></div>
+  <aside id="storage-notice" class="storage-notice" aria-labelledby="storage-title" hidden><button class="storage-close" id="storage-close" type="button" aria-label="Dismiss storage notice">×</button><p class="kicker">Privacy</p><h2 id="storage-title">Saved in this browser</h2><p>Your practice plan is saved on this device so you can pick up where you left off.</p><details><summary>See storage details</summary><p>The site also uses browser storage for simulator saves, preferences and cached headlines. Hosted features can send challenge results, journal entries, usage milestones and feedback to Signal Desk. Clearing site data removes local copies.</p></details><button type="button" id="storage-ok">Understood</button></aside>
+  <noscript><p>Enable JavaScript to use the dashboard, or <a href="https://github.com/chan-takeshi/SKHY-trading-bot">read the strategy and replay results on GitHub</a>.</p></noscript>
 </body>
 </html>

@@ -22,12 +22,14 @@ const watchlist = {
   "Single stocks": "SKHY AAPL AXP BA CAT CSCO CVX DIS GE GS HD IBM INTC JNJ JPM KO MCD MMM MRK MSFT NKE PFE PG RTX TRV UNH V VZ WMT XOM"
 };
 const pages = {
+  start: ["Get the bot", "Ready to start?", "Download the Python bot and run the Signal Desk strategy in your own Alpaca paper account."],
   overview: ["Overview", "Strategy overview", "Performance and allocation for the daily paper-trading system."],
   backtests: ["Backtests", "Backtest results", "Compare two historical replays of the same trading rules."],
   strategy: ["Strategy", "Strategy rules", "How the bot ranks candidates, sizes entries and exits positions."],
   watchlist: ["Watchlist", "Symbol watchlist", "Explore the 60 symbols configured for the daily ranking pass."]
 };
 const icons = {
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>',
   chart: '<path d="M3 4v16h18M6 15l4-5 4 3 6-8"/>',
   sliders: '<path d="M3 7h5m6 0h7M3 17h9m6 0h3"/><circle cx="11" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
@@ -67,15 +69,72 @@ function metrics() {
     ["Max drawdown", run.drawdown, "Largest peak-to-trough drop", "fall"],
     ["Final equity", run.equity, "From $50,000 starting capital", "wallet"]
   ].map(([label, value, detail, glyph]) => '<article class="metric"><div class="metric-top"><span>' +
-    label + '</span><span class="glyph"><i>' + icon(glyph) + '</i></span></div><strong>' +
-    value + '</strong><small>' + detail + '</small></article>').join("") + '</div>';
+    label + '</span><span class="glyph"><i>' + icon(glyph) + '</i></span></div><strong><span class="metric-accessible">' +
+    value + '</span><span aria-hidden="true" data-total="' + value + '">' + value + '</span></strong><small>' + detail + '</small></article>').join("") + '</div>';
+}
+
+let metricFrame = 0;
+function animateMetrics(sequential) {
+  if (reduceMotion.matches) return;
+  const entries = Array.from(main.querySelectorAll("[data-total]"), node => {
+    const label = node.dataset.total;
+    const dollars = label.startsWith("$");
+    const value = Number(label.replace(/[^\d.]/g, ""));
+    const format = new Intl.NumberFormat("en-US", {minimumFractionDigits: dollars ? 0 : 1, maximumFractionDigits: dollars ? 0 : 1});
+    return {node, label, value, format, dollars};
+  });
+  const duration = sequential ? 550 : 900;
+  const start = performance.now();
+  function draw(now) {
+    entries.forEach(({node, label, value, format, dollars}, index) => {
+      const delay = sequential ? index * duration : 0;
+      const t = Math.max(0, Math.min(1, (now - start - delay) / duration));
+      const amount = format.format(value * (1 - (1 - t) ** 2));
+      node.textContent = t === 1 || reduceMotion.matches ? label : dollars ? "$" + amount : (t ? label[0] : "") + amount + "%";
+    });
+    if (!reduceMotion.matches && now - start < duration * (sequential ? entries.length : 1)) {
+      metricFrame = requestAnimationFrame(draw);
+    }
+  }
+  draw(start);
+}
+
+function setupGuide() {
+  return `<section class="card setup-guide" aria-labelledby="setup-title"><h2 id="setup-title">Set up your first paper run</h2>
+    <p>Extract the ZIP and open a terminal in the folder containing <code>bot.py</code> and <code>config.toml</code>. The included README also has a Getting started section and a Usage reference.</p>
+    <h3>1. Install the dependencies</h3><p>Choose your operating system. Run each line from the bot folder with Python 3.11 or newer installed.</p>
+    <details open><summary>Windows · PowerShell</summary><pre><code>py -3 -m venv .venv
+.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
+.\\.venv\\Scripts\\python.exe bot.py --dry-run</code></pre></details>
+    <details><summary>macOS or Linux · Terminal</summary><pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python bot.py --dry-run</code></pre></details>
+    <h3>2. Read the dry run</h3><p>The last command above checks the latest daily bars and prints the bot’s decisions. You can try it before adding keys. A day with no qualifying entry is a valid result. If prices fail to load, check the connection and the symbols listed in the log.</p>
+    <h3>3. Connect your paper account</h3><p>Get your paper API key and secret from your <a class="inline-link" href="https://app.alpaca.markets/" target="_blank" rel="noopener noreferrer">Alpaca dashboard</a>. Create a local file named <code>.env</code> beside <code>bot.py</code> and replace these placeholders on your computer.</p>
+    <pre><code>ALPACA_API_KEY=your-paper-key
+ALPACA_SECRET_KEY=your-paper-secret</code></pre>
+    <p>Repeat the dry run. When you want to submit eligible paper orders, run the same command with <code>--dry-run</code> removed. Check the terminal output and your paper account’s Orders tab. The default daily mode completes one pass and exits.</p></section>`;
+}
+function dailyWorkflow() {
+  return `<section class="card daily-workflow"><h2>How the bot makes a decision</h2><p class="sub">The default configuration uses daily closing prices. The shorter bars on the watchlist are for exploring price action.</p>
+    <div class="workflow-columns"><div><h3>Keep a core holding</h3><p>SPY targets half the account. The bot rebalances the core when its weight drifts more than five percentage points. The other half funds active positions.</p></div>
+    <div><h3>Rank, then wait for a dip</h3><p>The bot ranks eligible symbols by their 252-day return. Among the strongest half, it looks for a close back above the lower Bollinger Band after a dip below it, while price is above its 200-day average.</p></div>
+    <div><h3>Size the trade and plan the exit</h3><p>A more volatile stock gets fewer shares for the same risk budget. The bot caps position size and available cash, sets a protective stop three average true ranges below entry, and checks for a weakening trend each day.</p></div></div>
+    <details><summary>What does trade memory change?</summary><p>The local ledger records trade outcomes. With memory enabled, a recent loss can trigger a cooldown or repeated losses can block another entry in the same setup. Exits still run.</p></details>
+    <div class="workflow-links"><a class="inline-link" href="#strategy">Read the exact rules</a><a class="inline-link" href="#backtests">Compare the historical replays</a><a class="inline-link" href="#start">Set up the bot</a></div></section>`;
+}
+function startPage() {
+  return '<section class="bot-download card"><div class="download-action"><h2>Paper-trading bot</h2><p>Includes the strategy, default settings and setup guide.</p>' +
+    '<a class="bot-start" href="downloads/signal-desk-bot.zip" download="signal-desk-bot.zip">Get started <span aria-hidden="true">↓</span></a><small>Python source · ZIP download</small></div>' +
+    '<div class="download-guide"><h2>Your first run</h2><ol><li>Unzip the folder and open <code>README.md</code>.</li>' +
+    '<li>Install the dependencies with Python 3.11 or newer.</li><li>Try a dry run, then connect your paper account using the guide below.</li></ol></div></section>' + setupGuide();
 }
 function overview() {
-  return '<article class="hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-copy">' +
+  return '<div class="overview-lead"><article class="hero"><div class="hero-art"><img src="relief.webp" alt="" width="1536" height="1024"></div><div class="hero-copy">' +
     '<div class="eyebrow"><i>' + icon("wave") + '</i>Daily strategy</div><h2><a href="#watchlist/SPY" aria-label="Open SPY instrument profile">SPY Core</a></h2>' +
     '<p>A long-term SPY holding paired with systematic dip entries in the strongest half of the watchlist.</p>' +
     '<div class="tags"><span>50% SPY target</span><span>Memory ' + memory + '</span><a class="profile-shortcut" href="#watchlist/SPY">SPY profile</a></div></div></article>' +
-    metrics() + '<div class="overview-grid"><section class="card"><div class="card-head"><div><h2>Allocation study</h2>' +
+    metrics() + '</div><div class="overview-grid"><section class="card"><div class="card-head"><div><h2>Allocation study</h2>' +
     '<p class="sub">2016–2026 backtest by SPY weight</p></div><div class="seg" aria-label="Chart metric">' +
     '<button data-measure="annual">Return</button><button data-measure="drawdown">Drawdown</button></div></div>' +
     '<div class="study-reading" aria-live="polite"><b id="reading"></b><span id="reading-label"></span></div>' +
@@ -83,57 +142,7 @@ function overview() {
     '<p class="chart-foot">SPY share of portfolio</p></section><section class="card"><h2>Capital allocation</h2>' +
     '<p class="sub" id="mix-caption"></p><div class="ring-row"><div class="ring" id="ring"><div><b id="ring-label"></b><small>SPY core</small></div></div></div>' +
     '<div class="legend-row"><span>SPY core</span><b id="core-weight"></b></div><div class="legend-row"><span>Active strategy</span><b id="active-weight"></b></div>' +
-    '</section></div>';
-}
-
-// An illustrative terrain surface for the strategy cover. It encodes no price data.
-function drawTerrain() {
-  const canvas = document.getElementById("terrain");
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * pixelRatio);
-  canvas.height = Math.round(height * pixelRatio);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.scale(pixelRatio, pixelRatio);
-  const artWidth = Math.max(width * .63, 300), left = width - artWidth;
-  ctx.save(); ctx.beginPath(); ctx.rect(left, 0, artWidth, height); ctx.clip();
-  for (let x = left; x < width; x += 15) {
-    for (let y = 10; y < height; y += 15) {
-      ctx.fillStyle = "rgba(172,200,138,.21)"; ctx.fillRect(x, y, 1.1, 1.1);
-    }
-  }
-  function point(u,v) {
-    const crest = .39 + .13 * Math.sin(u * 6.1 - 1.4) + .10 * Math.sin(u * 11);
-    const amp = .35 + .39 * Math.exp(-Math.pow((u-.62)/.21, 2)) + .15 * Math.cos(u * 8.4);
-    const peak = amp * Math.exp(-Math.pow((v-crest)/.22, 2));
-    const second = .31 * Math.exp(-Math.pow((v-.75+.09*Math.sin(u*7))/.14,2)) * (.55+.4*Math.sin(u*9));
-    const z = peak + second;
-    return [left + artWidth * (-.22 + 1.35*u + .32*v), height * (.39+.8*v-.17*u-1.02*z), z];
-  }
-  // Paint strips from back to front so their nearer slopes hide the rear mesh.
-  let back;
-  const columns = 92, rows = 48;
-  for (let row=0; row<=rows; row++) {
-    const v = row / rows;
-    const front = Array.from({length:columns+1}, (_,col) => point(col/columns,v));
-    if (back) {
-      ctx.beginPath(); back.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
-      for (let i=columns;i>=0;i--) ctx.lineTo(front[i][0],front[i][1]);
-      ctx.closePath(); ctx.fillStyle="#1c2b1a";ctx.fill();
-      for(let i=0;i<=columns;i+=2){
-        ctx.beginPath();ctx.moveTo(back[i][0],back[i][1]);ctx.lineTo(front[i][0],front[i][1]);
-        ctx.strokeStyle="rgba(173,218,117,"+(.19+.48*front[i][2])+")";ctx.lineWidth=.7;ctx.stroke();
-      }
-    }
-    for(let i=1;i<=columns;i++){
-      const z=front[i][2], a=.35+.5*Math.min(1,z*1.5);
-      ctx.strokeStyle="rgba("+Math.round(113+112*z)+","+Math.round(161+85*z)+","+Math.round(78+63*z)+","+a+")";
-      ctx.lineWidth=.72+z*.65;ctx.beginPath();ctx.moveTo(front[i-1][0],front[i-1][1]);ctx.lineTo(front[i][0],front[i][1]);ctx.stroke();
-    }
-    back=front;
-  }
-  ctx.restore();
+    '</section></div>' + dailyWorkflow();
 }
 
 function drawStudy() {
@@ -177,7 +186,7 @@ function backtests() {
     '<div class="seg" aria-label="Trade memory"><button data-memory="on" aria-pressed="'+(memory==="on")+'">Memory on</button><button data-memory="off" aria-pressed="'+(memory==="off")+'">Memory off</button></div></div>' +
     metrics() + '<div class="stack"><section class="card"><h2>Replay comparison</h2><p class="sub">50% SPY target · $50,000 initial capital · 0.05% slippage per fill</p>' +
     '<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Annualized return</th><th scope="col">Max drawdown</th><th scope="col">Final equity</th></tr></thead><tbody>' +
-    Object.entries(replays).map(([mode,r])=>'<tr class="'+(mode===memory?"highlight":"")+'"><td>Memory '+mode+'</td><td>+'+r.annual+'</td><td>'+r.drawdown+'</td><td>'+r.equity+'</td></tr>').join("") +
+    Object.entries(replays).map(([mode,r])=>'<tr class="'+(mode===memory?"highlight":"inactive-replay")+'"><td>Memory '+mode+'</td><td>+'+r.annual+'</td><td>'+r.drawdown+'</td><td>'+r.equity+'</td></tr>').join("") +
     '</tbody></table></div></section><section class="card"><h2>Reading the results</h2>' +
     '<p class="note">Trade memory raised annualized return by 0.7 percentage points in this replay. The project describes that difference as within the noise of a single test period. The ETF universe was selected with hindsight, and actual fills, dividends and taxes can change outcomes.</p>' +
     '<p class="note">The <a class="inline-link" href="#overview">allocation study</a> covers 2016–2026. Its 50% SPY result comes from a different test window.</p>' +
@@ -218,14 +227,98 @@ function instrumentView(symbol) {
   const p = instrumentProfiles[symbol];
   const newsUrl = "https://finance.yahoo.com/quote/" + symbol + "/news/";
   return '<a class="back-link" href="#watchlist">Back to watchlist</a><section class="profile-intro"><div class="symbol-id">'+symbol+'</div><div><p class="eyebrow">'+p.kind+'</p><h1>'+p.name+'</h1><p class="head-sub">'+p.focus+'</p></div></section>'+
-    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
-    '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div>';
+    '<div class="instrument-columns"><section class="card profile-copy"><h2>'+((p.kind==="Stock"||p.kind==="Depositary receipt")?"About the company":"What it holds")+'</h2><p>'+p.about+'</p><h3>Why it’s on the watchlist</h3><p>'+p.role+'</p><h3>What to watch</h3><p>'+p.drivers+'</p><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+p.reference+'">Full instrument profile</a></section>'+
+    '<section class="card instrument-news" aria-labelledby="news-title"><div class="card-head"><h2 id="news-title">Recent news</h2><button type="button" class="refresh-btn" id="news-refresh">Refresh</button></div><p class="news-status" role="status" id="news-status"></p><ul class="news-list" id="news-list"></ul><a class="inline-link" target="_blank" rel="noopener noreferrer" href="'+newsUrl+'">More '+symbol+' headlines on Yahoo Finance</a></section></div><section class="card instrument-history" id="instrument-chart" aria-label="Historical market chart"></section>';
 }
-function render() {
+const landing = document.getElementById("landing");
+const labHost = document.getElementById("lab-host");
+const labFrame = document.getElementById("lab-frame");
+window.addEventListener("message",event=>{
+  if(event.source===labFrame.contentWindow && event.data==="signal-desk:home") location.hash="home";
+});
+const homeMain = document.getElementById("home-main");
+const skipLink = document.querySelector(".skip");
+const homeRoutes = new Set(["", "home", "method", "replays", "charts", "plan", "faq", "tour"]);
+const scene = document.querySelector(".zoom-scene");
+const mast = document.querySelector(".site-mast");
+const stage = document.querySelector(".scene-stage");
+const allocationImage = document.querySelector(".method-image");
+const replayFigure = document.querySelector(".replay-figure");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let frame = 0;
+
+function drawLandingMotion() {
+  frame = 0;
+  if (landing.hidden || reduceMotion.matches) return;
+  const box = scene.getBoundingClientRect();
+  // The hero scrolls with the document. Its distance past the mast controls the image.
+  const progress = Math.max(0, Math.min(1, (mast.offsetHeight - box.top) / Math.max(1, stage.offsetHeight * .85)));
+  const equityBox = replayFigure.getBoundingClientRect();
+  // Start when the top enters the screen. Finish when both centres align.
+  const fillDistance = (innerHeight + equityBox.height) / 2;
+  const fill = Math.min(1, Math.max(0, (innerHeight - equityBox.top) / Math.max(1, fillDistance)));
+  replayFigure.style.setProperty("--replay-fill", fill.toFixed(4));
+  stage.style.setProperty("--terrain-scale", (1 + progress * (innerWidth < 760 ? .85 : 1.25)).toFixed(4));
+  stage.style.setProperty("--terrain-x", (-5 * progress).toFixed(2) + "%");
+  stage.style.setProperty("--terrain-y", (8 * progress).toFixed(2) + "%");
+  stage.style.setProperty("--track-offset", (progress * 65).toFixed(1) + "%");
+  const splitBox = allocationImage.getBoundingClientRect();
+  const reveal = Math.min(1, Math.max(0, (innerHeight - splitBox.top) / (innerHeight + splitBox.height)));
+  allocationImage.style.setProperty("--method-travel", (-5 * reveal).toFixed(2) + "%");
+  allocationImage.style.setProperty("--split-scale", (1 + .58 * reveal).toFixed(4));
+}
+function queueLandingMotion() {
+  if (!landing.hidden && !reduceMotion.matches && !frame) frame = requestAnimationFrame(drawLandingMotion);
+}
+window.addEventListener("scroll", queueLandingMotion, { passive: true });
+window.addEventListener("resize", queueLandingMotion);
+reduceMotion.addEventListener("change", queueLandingMotion);
+
+function showReplayBars() {
+  const container = document.getElementById("replay-bars");
+  if (container.childElementCount) return;
+  const numericEquity = run => Number(run.equity.replace(/[^0-9.]/g, ""));
+  const largest = Math.max(...Object.values(replays).map(numericEquity));
+  container.innerHTML = Object.entries(replays).map(([mode, run]) =>
+    '<div class="replay-row"><p><span>Memory ' + mode + '</span><b>' + run.equity +
+    '</b></p><div class="replay-track" aria-hidden="true"><i style="width:' +
+    (numericEquity(run) / largest * 100) + '%"></i></div></div>'
+  ).join("");
+}
+let releaseInstrumentChart;
+function render(entering = true) {
+  releaseInstrumentChart?.();
+  releaseInstrumentChart = undefined;
+  cancelAnimationFrame(metricFrame);
   observer?.disconnect();
   instrumentNews.stop();
   const [hash, rawSymbol] = location.hash.slice(1).split("/");
   const base = hash.toLowerCase();
+  const isHome = homeRoutes.has(base);
+  const isLab = base === "simulator";
+  if(!labHost.hidden && !isLab) labFrame.contentWindow?.postMessage("signal-desk:pause","*");
+  labHost.hidden = !isLab;
+  skipLink.hidden = isLab;
+  landing.hidden = !isHome;
+  document.querySelector(".sidebar").hidden = isHome || isLab;
+  document.querySelector(".shell").hidden = isHome || isLab;
+  guidedPath.route(isHome ? base : null);
+  if(isLab){
+    if(!labFrame.hasAttribute("src") && !labFrame.hasAttribute("srcdoc")){
+      const bundled=document.getElementById("lab-document");
+      if(bundled) labFrame.srcdoc=bundled.content.textContent;
+      else labFrame.src=labFrame.dataset.src;
+    }
+    document.title="TraderLab · Signal Desk";
+    return;
+  }
+  skipLink.href = isHome ? "#home-main" : "#main-content";
+  if (isHome) {
+    document.title = base==="plan" ? "Your practice plan · Signal Desk" : "Signal Desk | SPY strategy research";
+    showReplayBars();
+    queueLandingMotion();
+    return;
+  }
   const route=Object.hasOwn(pages,base)?base:"overview";
   const candidate = (rawSymbol || "").toUpperCase();
   const symbol = route==="watchlist" && Object.hasOwn(instrumentProfiles,candidate) ? candidate : "";
@@ -238,14 +331,16 @@ function render() {
   if(symbol){
     main.innerHTML=instrumentView(symbol);
     document.getElementById("news-refresh").onclick=()=>instrumentNews.load(symbol,true);
+    releaseInstrumentChart = instrumentChart.mount(document.getElementById("instrument-chart"),symbol);
     instrumentNews.load(symbol);
     return;
   }
-  main.innerHTML=header(route)+({overview,backtests,strategy,watchlist:watch}[route])();
+  main.innerHTML=header(route)+({overview,backtests,strategy,watchlist:watch,start:startPage}[route])();
+  if (entering && (route === "overview" || route === "backtests")) animateMetrics(route === "backtests");
   if(route==="overview"){
-    drawTerrain();drawStudy();
-    observer=new ResizeObserver(()=>{drawTerrain();drawStudy();});
-    observer.observe(document.querySelector(".hero"));observer.observe(document.getElementById("plot"));
+    drawStudy();
+    observer=new ResizeObserver(drawStudy);
+    observer.observe(document.getElementById("plot"));
   }
   if(route==="watchlist"){
     document.getElementById("search").value=watchQuery;
@@ -257,7 +352,7 @@ main.addEventListener("click",event=>{
   if(ticker){returnTicker=ticker.dataset.ticker;returnScroll=window.scrollY;}
   const button=event.target.closest("[data-memory],[data-measure],[data-point]");
   if (!button) return;
-  if(button.dataset.memory){memory=button.dataset.memory;render();main.querySelector('[data-memory="'+memory+'"]').focus({preventScroll:true});}
+  if(button.dataset.memory){memory=button.dataset.memory;render(false);main.querySelector('[data-memory="'+memory+'"]').focus({preventScroll:true});}
   if(button.dataset.measure){measure=button.dataset.measure;drawStudy();}
   if(button.dataset.point!==undefined){
     allocation=Number(button.dataset.point);
@@ -274,9 +369,21 @@ main.addEventListener("keydown",event=>{
   drawStudy();main.querySelector('[data-point="'+allocation+'"]').focus();
 });
 main.addEventListener("input",event=>{if(event.target.id==="search"){watchQuery=event.target.value;filterWatchlist(watchQuery);}});
-document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();main.focus();});
+skipLink.addEventListener("click",event=>{event.preventDefault();(landing.hidden ? main : homeMain).focus();});
 window.addEventListener("hashchange",()=>{
   render();
+  if(!labHost.hidden){labFrame.focus();window.scrollTo(0,0);return;}
+  if (!landing.hidden) {
+    const section = document.getElementById(location.hash.slice(1));
+    if (section && section.matches(".method-section,.results-section,.market-section,.desk-faq,.desk-tour")) {
+      section.focus({preventScroll:true});
+      section.scrollIntoView();
+    } else {
+      homeMain.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+    return;
+  }
   if(location.hash==="#watchlist" && returnTicker){
     const link=main.querySelector('[data-ticker="'+returnTicker+'"]');
     returnTicker="";
